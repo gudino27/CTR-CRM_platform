@@ -417,22 +417,33 @@ The 114 automated passes are from the December 3 local working-tree run. The 15 
 | TC-136 | Inspect TEST_MODE, DRY_RUN, test calendar and webhook destinations | Test execution cannot publish to live social accounts | Blocked — deployed server configuration; TC-136A passed locally |
 | TC-137 | Recheck Inventory, Notifications, Activity, Archive, roles and month navigation on final version | Current pages function for authorized roles; unauthorized pages blocked | Pending — full deployed frontend regression; no new A-case |
 
-### 7.5 Jaime / Client Verification List
+### 7.5 Fresh Installation and Dependency Security Verification
 
-| Outstanding Item | Needed From | Tracking |
-| --- | --- | --- |
-| Confirm test Calendar identity, event details, two-way sync and OAuth refresh | Jaime | TC-106 |
-| Confirm Drive folder, approved sharing and Super Admin media restore | Jaime / client | TC-107, TC-134 |
-| Verify n8n execution, payload, posted/failed callback with secret, unconfirmed alerts and retries | Jaime / client n8n maintainer | TC-108, TC-109, TC-133 |
-| Configure client Workspace OAuth, authorized accounts and initial Super Admins; verify deployed SSO and roles | Client with Jaime | TC-110, TC-129, TC-130 |
-| Choose subdomain / reverse proxy and verify safe server configuration | Client with Jaime | TC-136, deployment handoff |
-| Confirm deployed LinkedIn cadence, holiday insertion, current pages and permissions | Project team with client access | TC-131, TC-132, TC-137 |
-| Decide automatic versus manual archive and historical Google Calendar retention | Client | TC-135 |
-| Document final client approval or accepted limitations | Robert, Ilana and CTR stakeholders | TC-111 |
+**Execution Date:** December 3, 2026  
+**Environment:** macOS, Node.js v24.23.0  
+**Base Commit:** 367a0a2
 
-These are outstanding checks, not proof of completion.
+| Verification | Actual Result | Status |
+|---|---|---|
+| Fresh repository checkout | Repository cloned successfully | Pass |
+| Dependency installation | 133 packages installed successfully | Pass |
+| Initial security audit | 4 high and 1 moderate vulnerability reported | Resolved |
+| Dependency remediation | 10 packages updated using npm audit fix | Pass |
+| Final security audit | 0 vulnerabilities reported by npm | Pass |
+| Automated regression | 114 passed, 0 failed | Pass |
+| Frontend production build | 126 modules compiled successfully | Pass |
+| Application startup | Server running on port 3100 | Pass |
+| Frontend verification | Application functionality confirmed by tester | Pass |
+| Original repository regression | 114 passed after dependency updates | Pass |
+
+The updated package-lock.json was transferred to the original repository after successful verification in an isolated checkout. No application source code changes were required.
+
+The remaining dependency deprecation and fsevents installation warnings did not prevent installation, testing, or application startup.
+
+Live external integrations and formal client acceptance remain subject to separate verification.
 
 ---
+
 
 ## 8. Test Evidence
 

@@ -4,216 +4,245 @@
 
 ### One-sentence description of the project
 
-CTR Social Scheduler helps Conversations to Remember staff organize social media content, automatically fill recurring posting slots, and manage scheduled posts across Facebook, Instagram, and LinkedIn.
+CTR Social Scheduler helps Conversations to Remember (CTR) staff organize content, fill recurring posting slots, and manage social media publishing across Facebook, Instagram, and LinkedIn.
 
 ### Additional information about the project
 
-The **CTR Social Scheduler** is a separate extension to the Conversations to Remember (CTR) CRM project, developed for the nonprofit's social media team. Staff can create posts, save images, organize content by platform and post type, review a monthly posting calendar, and identify where more content is needed.
+The scheduler is a separate extension of the CTR CRM project, designed around the nonprofit's monthly content planning workflow. Staff can create posts, reuse images, inspect platform calendars, track content inventory, and monitor publishing results.
 
-Posts follow one of two scheduling paths:
+- **Add to Library:** The oldest eligible post fills the next available slot with a matching post type and, where applicable, Blue/Purple color.
+- **Specific Date:** A post is assigned a chosen date and time and takes precedence over the ordinary library slot on that day.
 
-- **Add to Library:** The scheduler assigns the oldest eligible post to the next available slot with the same post type and, where applicable, the same Blue/Purple color. Platform posting days, times, and post-type rotations determine available slots.
-- **Specific Date:** Staff choose a fixed date and time. This takes precedence over the normal library slot on that day, with conflict feedback when another fixed post is nearby.
-
-The project uses a **React/Vite** frontend, a **Node.js/Express** API, and a **SQLite** database. Optional Google Calendar integration mirrors projected posts as events; optional Google Drive integration stores images. The backend includes an **n8n webhook dispatcher** for scheduled publishing, but the intended production workflow and client integration still require final validation. The app itself does not publish directly to social media APIs.
+The application uses React/Vite, Node.js/Express, SQLite or MariaDB, Google Calendar and Drive integrations, and n8n webhooks. Publishing is handled by the configured n8n workflow, not by direct social media API calls from the scheduler.
 
 **Team:** Jaime Gudino and Alice Hui  
 **Client:** Conversations to Remember  
-**Status:** Sprint 5 implementation / integration testing; not yet a confirmed production deployment.
+**Release status (December 3, 2026):** Final local automated regression passed 114/114 tests. Live integration, production deployment, training and formal client acceptance require separate confirmation.
 
 ## Installation
 
 ### Prerequisites
 
-- **Git** to clone the repository.
-- **Node.js 22 or newer** and **npm**. The backend uses the built-in `node:sqlite` module; use a Node.js release that supports it.
-- A modern browser (Chrome, Firefox, Safari, or Edge).
-- Optional, for connected services: a Google Cloud OAuth client with Google Calendar and Drive APIs enabled; an accessible Google Calendar; and a Google Drive folder.
-- Optional, for a remotely shared Docker demo: **Docker with Compose** and **cloudflared**.
-
-The commands below assume the repository contains a `scheduler/` directory with npm workspaces named `client` and `server`, and a `scheduler/package-lock.json` file. The package manifests and Docker Compose files were not included in the supplied review files; confirm those files in the actual repository before using the instructions for a fresh checkout.
+- Git and authorized access to this repository.
+- Node.js 24 (recommended; the package declares Node.js 22.13 or newer). The final local test run used Node.js 24.23.0.
+- npm, included with Node.js, and a modern web browser.
+- Optional: Docker with Compose for container deployment; cloudflared for a temporary test demonstration.
+- Optional: a MariaDB server, authorized Google Cloud credentials, a dedicated test calendar and Drive folder, and an approved n8n test workflow.
 
 ### Add-ons
 
 | Technology / service | Purpose |
-| --- | --- |
-| React and React Router | Frontend screens and navigation |
-| Vite | Frontend development server and build tooling |
-| Node.js and Express | API, scheduling service, and HTTP routes |
-| SQLite (`node:sqlite`) | Local persistent database with schema migrations |
-| Google Calendar API | Create, update, and remove projected posting events |
-| Google Drive API | Store and retrieve uploaded images when configured |
-| n8n webhooks | Receive publishing payloads from the scheduler when enabled |
-| Docker Compose and Cloudflare Tunnel | Optional deployment and temporary remote demonstrations |
-
-Dependency versions are controlled by the repository's `package.json` files and `package-lock.json`; install them with `npm ci` rather than installing individual packages manually.
+|---|---|
+| React and React Router | Web interface and navigation |
+| Vite | Development server and client build |
+| Node.js and Express | API and scheduling services |
+| SQLite (`node:sqlite`) / MariaDB | Persistent data and schema migrations |
+| sharp | Image conversion and processing |
+| rrule | Recurring schedule support |
+| Google Calendar and Drive APIs | Calendar synchronization and media storage |
+| Google Auth Library | Google Workspace sign-in verification |
+| n8n | Webhook-based publishing and status callbacks |
+| Docker Compose / cloudflared | Container hosting and temporary remote demonstrations |
 
 ### Installation Steps
 
-#### 1. Clone and open the scheduler
+#### 1. Clone the repository and install dependencies
 
 ```bash
-git clone <YOUR-REPOSITORY-URL>
-cd <YOUR-REPOSITORY-DIRECTORY>/scheduler
-```
-
-Replace the placeholders with your actual GitHub repository URL and checkout directory. If the repository is already cloned, open a terminal in its `scheduler` directory instead.
-
-#### 2. Check the Node.js installation and install dependencies
-
-```bash
+git clone https://github.com/gudino27/CTR-CRM_platform.git
+cd CTR-CRM_platform/scheduler
 node --version
 npm --version
 npm ci
 ```
 
-Run `npm ci` from **`scheduler/`**, where the workspace lockfile is located. This installs the dependencies declared for the client and server workspaces.
+The workspace lockfile is in `scheduler/`. Run installation, build and test commands from this directory. If cloning a private repository, authenticate with your authorized GitHub account.
 
-#### 3. Create a local development environment
+On macOS with Homebrew, if an older Node.js installation is selected:
 
-From `scheduler/`, create a `.env` file:
+```bash
+brew install node@24
+export PATH="$(brew --prefix node@24)/bin:$PATH"
+node --version
+```
+
+The PATH command applies to the current terminal session.
+
+#### 2. Configure an isolated local test environment
+
+For a **fresh checkout only**, create `scheduler/.env` using these settings. Do not overwrite an existing client or production configuration.
 
 ```bash
 cat > .env <<'ENV'
 PORT=3000
-DB_PATH=./data/scheduler.db
-TIMEZONE=America/Los_Angeles
 APP_URL=http://localhost:3000
+DB_CLIENT=sqlite
+DB_PATH=./data/scheduler.db
+TIMEZONE=America/New_York
 TEST_MODE=true
-DRY_RUN=false
+DRY_RUN=true
+DEMO_USERS=true
 BASIC_AUTH=
+SUPER_ADMIN_EMAILS=
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 GOOGLE_REFRESH_TOKEN=
+GOOGLE_SIGNIN_CLIENT_ID=
+GOOGLE_WORKSPACE_DOMAIN=
 TEST_CALENDAR_ID=
 CALENDAR_ID=
 DRIVE_FOLDER_ID=
 WEBHOOK_URL=
 TEST_WEBHOOK_URL=
+N8N_CALLBACK_SECRET=
+N8N_CONFIRMS_POSTS=false
 ENV
 ```
 
-This is a **local test configuration**, not production settings. With `TEST_MODE=true`, the dispatcher sends due posts to the built-in test webhook by default, not to a live publishing workflow. `DRY_RUN=true` can instead log dispatch payloads without sending them. Without Google credentials, scheduling continues in the local database, but Google Calendar synchronization and Drive uploads are unavailable; image uploads use local disk storage.
+These values create a local demonstration without external Google services or live publishing. Keep it local: demo account selection is not production authentication. The dispatcher logs rather than sends requests with `DRY_RUN=true`. This setting does **not** disable Google Calendar synchronization if valid Google credentials are later configured. Never use production calendars or credentials for regression testing.
 
-**Do not commit `.env`, Google tokens, passwords, or application data to Git.** Set `BASIC_AUTH=user:password` before exposing the application through a public URL.
-
-#### 4. Load the environment and start both development servers
-
-In a macOS/Linux shell, from `scheduler/`:
+#### 3. Start the application
 
 ```bash
-set -a
-source .env
-set +a
-node scripts/dev.mjs
+npm run dev
 ```
 
-The supplied `scripts/dev.mjs` starts the `server` and `client` npm workspaces together. Open the Vite URL printed in your terminal (typically **http://localhost:5173/**). The API defaults to **http://localhost:3000/**.
-
-Check the backend in another terminal:
+The command launches the server and Vite client together. Open the URL printed by Vite, normally <http://localhost:5173/>. The API defaults to port 3000. From another terminal, check:
 
 ```bash
 curl http://localhost:3000/api/health
 ```
 
-A healthy API responds with JSON containing `"ok":true` and `"app":"ctr-scheduler"`. Stop the development servers with **Ctrl+C**.
+The response should identify the application as `ctr-scheduler` and indicate success. Choose **Demo Super Admin** on the sign-in screen to explore all pages; select other demo accounts to verify role restrictions. Use synthetic posts and images only. Stop the development servers with Ctrl+C.
 
-**Alternative:** Start the workspaces in separate terminals from `scheduler/` using `npm run dev --workspace server` and `npm run dev --workspace client` (after loading the environment in the server terminal).
-
-#### 5. Database creation and seed data
-
-On server startup, the application:
-
-1. Opens or creates the SQLite database at `DB_PATH` (default: `./data/scheduler.db`).
-2. Applies the SQL migration files in `server/db/migrations/` that have not already run.
-3. Seeds the platform configuration and default post types.
-
-The seed includes **Facebook**, **Instagram**, **LinkedIn**, and a **Test** platform. Example posting days, times, and post types are created automatically. A manual reseed is available if needed:
+To serve the built client from the API instead, stop the development servers and run:
 
 ```bash
-node server/db/seed.js
+npm run build
+npm start
 ```
 
-This creates **platform configuration**, not a library of sample social posts. Add posts through the Compose page. The supplied files do not document an importer for existing/real client posts. Local images, when Google Drive is not configured, are stored under the data directory. Preserve the database and uploaded media when updating the app.
+Open <http://localhost:3000/>. Do not run both server modes on the same port simultaneously.
 
-#### 6. Optional: Connect Google Calendar and Google Drive
+#### 4. Database creation and seed data
 
-Google services are **not required** for local-only testing. To enable them:
+The server automatically opens or creates its database, applies migrations and seeds Facebook, Instagram, LinkedIn and the Test platform, including default post types and schedule rules. The seed is not a library of real client posts. Create synthetic posts using Compose.
 
-1. In Google Cloud, enable the **Google Calendar API** and **Google Drive API** for an OAuth client.
-2. Add the exact OAuth redirect URI used by `scripts/googleToken.mjs`: `http://localhost:5678/rest/oauth2-credential/callback`.
-3. Enter `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `scheduler/.env`.
-4. Set `TEST_CALENDAR_ID` for a dedicated test calendar and `DRIVE_FOLDER_ID` for the intended Drive folder.
-5. Load `.env` and run the one-time authorization script:
+The default SQLite path is relative to the server workspace (`scheduler/server/data/scheduler.db` with the local configuration above). Local media is stored under the database's data directory. To rerun the seed against an isolated database:
 
 ```bash
-set -a
-source .env
-set +a
-node scripts/googleToken.mjs
+npm run db:seed
 ```
 
-The script requests Google Calendar and `drive.file` access and writes `GOOGLE_REFRESH_TOKEN` to `scheduler/.env` when authorization succeeds. **Restart the server** after changing `.env`; do not share the refresh token. The script expects an existing `GOOGLE_REFRESH_TOKEN=` line in `.env`.
+Do not delete a database or media folder to reset a deployed installation. Back up both before upgrades.
 
-For production mode, `TEST_MODE=false` selects `CALENDAR_ID` instead of `TEST_CALENDAR_ID`. **Do not enable production mode or live webhooks until the client approves and the integrations have been tested.**
+#### 5. Run automated tests
 
-#### 7. Optional: Temporary remote demo
-
-The supplied `scripts/share.mjs` uses `cloudflared` to create a temporary URL and starts the application through Docker Compose:
+From `scheduler/`, using a clean local environment with no production service credentials exported:
 
 ```bash
-node scripts/share.mjs
+npm test
 ```
 
-This requires a working `scheduler/docker-compose.yml` or equivalent Compose configuration, Docker, and cloudflared. **Verify these deployment files and set `BASIC_AUTH` first.** Press **Ctrl+C** to stop sharing. This is a demonstration path, not evidence of a completed client-server deployment.
+The Node.js test runner executes the server workspace suite. Its npm script sets `TIMEZONE=America/Los_Angeles` for deterministic test expectations, distinct from the application's New York default.
+
+The recorded December 3, 2026 result was **114 tests passed, 0 failed, 0 cancelled, 0 skipped, 0 TODO**. See the [test log](testing/Test_Log.md) and [console screenshot](testing/evidence/sprint6_final_regression_results.png). Rerun tests after code changes. This result is for local automated tests, not live third-party verification.
+
+#### 6. Optional: Connect Google Calendar and Drive
+
+Only use resources authorized for testing.
+
+1. Enable Google Calendar and Drive APIs in the authorized Google Cloud project.
+2. Configure an OAuth client with this redirect URI: `http://localhost:5678/rest/oauth2-credential/callback`.
+3. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `TEST_CALENDAR_ID` and `DRIVE_FOLDER_ID` in `.env`. Retain the `GOOGLE_REFRESH_TOKEN=` line.
+4. Run:
+
+```bash
+npm run google:token
+```
+
+Authorize the requested Calendar and `drive.file` scopes. The script saves the refresh token in `.env`. Restart the application. Check the actual test calendar and authorized Drive sharing separately; a working in-app preview is not proof of Drive permissions.
+
+Google Workspace staff sign-in is configured separately using `GOOGLE_SIGNIN_CLIENT_ID` (OAuth Web client), `GOOGLE_WORKSPACE_DOMAIN` and the application's active user list. Configure authorized JavaScript origins for the actual deployed site. The Calendar/Drive refresh token does not configure staff sign-in. For a first production setup, authorized administrators may use the one-time setup account/code if no active Super Admin exists; add the real Super Admin accounts and remove the temporary setup account afterward.
+
+#### 7. Optional: Docker deployment and temporary sharing
+
+Use the isolated `.env` from Step 2. The Dockerfile uses Node.js 24 and builds the client. The default Compose service persists data in `scheduler-data`.
+
+```bash
+docker compose up -d --build
+docker compose logs -f scheduler
+```
+
+Open <http://localhost:3000/>. Stop with `docker compose stop` to retain the named volumes. Do not remove volumes unless deliberately discarding test data.
+
+For a temporary shared **test** demonstration, configure a strong unique `BASIC_AUTH` value first and keep `TEST_MODE=true`, `DRY_RUN=true`, and synthetic data only. Install cloudflared and run:
+
+```bash
+npm run share
+```
+
+The script starts a temporary tunnel and Docker Compose application. The URL changes between sessions; stop sharing with Ctrl+C. This is not a permanent production deployment. Do not expose demo sign-ins on a public endpoint without access protection.
+
+MariaDB is supported as an alternative to SQLite. To use a separate approved database server, set `DB_CLIENT=mariadb` and `DATABASE_URL` (or the individual database settings below). The Compose file also includes an optional local `mariadb` profile. Confirm database credentials and backup procedures before migrating existing data. The repository includes a SQLite-to-MariaDB copy script; review its source and test migration on a backup before use.
+
+### Server settings (.env)
+
+| Variable | Purpose / default |
+|---|---|
+| `PORT`, `APP_URL` | API port (3000), external base URL for callbacks and media links |
+| `DB_CLIENT`, `DB_PATH` | Database engine (sqlite) and local SQLite path |
+| `DATABASE_URL` | MariaDB connection URL; alternatively set `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` |
+| `TIMEZONE` | Scheduling timezone; defaults to `America/New_York` |
+| `TEST_MODE` | Enabled unless explicitly false; selects test calendar and test webhook routing |
+| `DRY_RUN` | When true, logs dispatch instead of sending a request |
+| `DEMO_USERS` | Seeds four demo roles only when test mode is enabled and this is true |
+| `BASIC_AUTH` | Optional HTTP authentication for shared test environments |
+| `SUPER_ADMIN_EMAILS` | Comma-separated initial authorized Super Admin email addresses |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` | Server OAuth credentials for Google APIs |
+| `TEST_CALENDAR_ID`, `CALENDAR_ID` | Calendar selected in test or production mode respectively |
+| `DRIVE_FOLDER_ID` | Authorized Google Drive media folder; use a separate test folder |
+| `GOOGLE_SIGNIN_CLIENT_ID`, `GOOGLE_WORKSPACE_DOMAIN` | Staff Google sign-in client and optional allowed Workspace domain |
+| `WEBHOOK_URL`, `TEST_WEBHOOK_URL` | Production fallback and test publishing destinations; Test platform uses the built-in endpoint |
+| `N8N_CALLBACK_SECRET` | Secret required in `X-Callback-Secret` for external status callbacks when configured |
+| `N8N_CONFIRMS_POSTS` | When true, accepted sends await publishing confirmation |
+| `SESSION_IDLE_MINUTES`, `SESSION_MAX_HOURS` | Session limits, defaults 30 minutes and 8 hours |
+| `MEDIA_TRASH_DAYS` | Media restore window; default 7 days |
+| `ARCHIVE_AFTER_MONTHS` | Optional automatic archive age; unset disables automatic archiving |
+
+**Production handoff:** Before setting `TEST_MODE=false` or `DRY_RUN=false` for live publishing, confirm the HTTPS hosting URL, approved accounts, database and backup plan, Google resources, webhook destinations and callback authentication with the client. Do not commit `.env`, tokens, passwords, database files or client media. Never run unapproved publishing tests against live social accounts.
 
 ## Functionality
 
-1. **Compose:** Select a platform; enter a caption and hashtags; optionally upload or select an existing image and enter alt text. Choose **Add to Library** or **Specific Date**. The form displays a character count, media format warnings, and conflict options for fixed posts.
-2. **Library:** Review waiting posts, scheduled posts, and failed sends by platform. Edit or remove posts and requeue failed sends. Library posts without a matching slot remain available until a suitable slot opens.
-3. **Calendar:** View one platform's monthly posting slots, scheduled posts, and empty slots. Select a slot to change its post type or color, manually pin a matching post, or lock the slot against automatic changes.
-4. **Inventory:** Compare available library posts with empty posting slots by platform, type, and color. Highlight low-stock combinations and inspect the next 14 days of scheduled posts and uncovered slots.
-5. **Media:** Search uploaded images; inspect dimensions, type, upload date, associated posts, and platform-specific compatibility checks.
-6. **Platforms:** Set posting weekdays and time, choose the Google Calendar event color, and add, rename, or adjust post types in the monthly rotation. Changes regenerate eligible future unlocked slots.
-7. **Test mode:** Shows a banner when test mode is active. The backend exposes `/api/status` and test-only clock controls, with dispatch directed to a test endpoint or logged in dry-run mode.
+1. **Sign-in:** Choose a demo role in local test mode. In an authorized production configuration, sign in with a verified Google account on the active user list.
+2. **Compose:** Select platform, post type and applicable color. Enter a caption (including hashtags if desired), select or upload the required image, and optionally enter alt text. Preview the post and choose Add to Library or Specific Date.
+3. **Library:** Inspect waiting, scheduled, published, failed and unconfirmed posts. Edit permitted posts, requeue failed posts, or confirm a sent post after checking it actually appeared on the social platform. Requeueing an unconfirmed send without checking risks duplicate publication.
+4. **Calendar:** Review monthly schedules, empty/filled slots, fixed posts, blackout dates and week numbers. Authorized users may change slot type/color, pin or lock posts, edit posts and add holidays. With Google configured, the app also processes changes made directly in Google Calendar.
+5. **Inventory:** Review available content against empty slots and identify upcoming content shortages.
+6. **Media:** Upload, convert, preview, rotate or reuse images. Inspect platform compatibility and associated posts. Recently deleted media is retained for the configured restore window; restore actions require Super Admin access.
+7. **Platforms:** Edit recurring schedule rules, post types, posting times, colors and blackout dates. Enable or disable scheduling. Facebook and Instagram use Blue/Purple rotation; LinkedIn supports alternating Mon/Wed/Fri and Tue/Thu weeks.
+8. **Users and Permissions:** Super Admins administer permissions. Admins may manage users subject to restrictions. Managers have standard operational permissions by default but cannot manage users. Team Members have more limited permissions, including restrictions on editing scheduled posts. Actual access is enforced by the configured permission matrix.
+9. **Notifications and Activity:** Review failed/unconfirmed sends, Calendar edits or conflicts, and the audit history, subject to role permissions.
+10. **Archive:** Authorized users archive and unarchive published posts. Permanent deletion requires appropriate permissions and typed confirmation. Archiving policy must be agreed with the client.
 
 ### Scheduling behavior
 
-- Library slots repeat the platform's rotation of post types. Where the platform uses colors, slots alternate **Blue** and **Purple**.
-- Eligible library posts fill matching slots in **oldest-first** order.
-- A Specific Date post keeps its selected time and displaces the ordinary library slot on that day.
-- A locked slot is preserved from automatic changes.
-- A paused or disabled platform does not assign a live schedule while paused/disabled; backend settings support these states, though the supplied Platforms screen does not expose pause controls.
-- Google Calendar mirrors eligible projected posts **when valid Google credentials and a calendar ID are configured**.
-
-## Known Problems
-
-- **Google Calendar two-way updates are incomplete:** `server/services/googleCalendar.js` creates, patches, and deletes app-owned events. `server/services/sync.js` detects conflicting Google edits through ETags but does not demonstrate the required read-back/reconciliation when someone moves or deletes a calendar event directly in Google Calendar. Avoid describing two-way sync as finished.
-- **No visible blackout-date management:** No blackout-date interface or rule was confirmed in the supplied client/server source. This Sprint 5 plan item requires implementation or separate verification.
-- **Priority queue replaced by typed library slots:** The current scheduling algorithm selects the oldest matching post by post type/color rather than promoting a `high-priority` post. See `server/services/projection.js` and `server/services/sync.js`.
-- **Pause controls are not exposed in the supplied UI:** Backend `server/routes/platforms.js` supports a `paused` flag, but `client/src/pages/Platforms.jsx` does not show a pause toggle.
-- **Production publishing is not verified:** `server/services/dispatch.js` sends due payloads to a webhook and does not post to Facebook, Instagram, or LinkedIn directly. Confirm the final n8n/Google Calendar workflow with the client before enabling it.
-- **Full social post preview not verified:** `client/src/pages/Composer.jsx` previews the selected image and shows text limits, but a platform-styled live preview was not found.
-- **Fresh-checkout test still needed:** This README was prepared from supplied source files. The workspace `package.json` files, SQL migrations, Vite configuration, Compose file, and the complete repository were not included, so a clean clone/install/build and Google integration test have **not** been independently completed here.
-
-## Contributing
-
-1. Fork the repository.
-2. Create a feature branch: `git checkout -b my-new-feature`.
-3. Commit your changes: `git add . && git commit -m 'Describe the change'`.
-4. Push the branch: `git push origin my-new-feature`.
-5. Open a pull request and link the related issue, tests, and before/after demonstration where required by the course.
-
-Please avoid committing credentials, local SQLite databases, uploaded media, or generated build files.
+- Matching library posts fill slots oldest first; recurring type and color patterns continue across months.
+- Specific Date posts take precedence over ordinary library slots. Holidays can shift the subsequent Blue/Purple pattern.
+- Blackouts exclude normal posting; manually locked/pinned slots have special preservation rules.
+- Disabling a platform clears queued publishing times and associated Calendar events. Re-enabling restores future assignments and automatically reschedules missed library posts. A missed Specific Date post is marked failed for manual requeue rather than sent late.
+- The earlier pause/resume choice workflow was removed. The old priority queue was superseded by the typed library model.
+- Calendar synchronization is two-way when correctly configured. n8n performs actual publishing and reports status through the callback endpoint.
 
 ## Additional Documentation
 
-- [Conversations to Remember](https://conversationstoremember.org/) — Client organization.
-- Sprint 5 report — **add the repository link after the report is committed**.
-- Sprint 5 demo video — **add the unlisted YouTube link when available**.
-- Technical/design documentation — **add the repository path or link when uploaded**.
-- Google Calendar and Google Drive setup — see **Installation → Step 6** above.
+- [Sprint 5 report](Sprints/Sprint_5/Sprint_Report/sprint5_report.md)
+- [Sprint 5 demo video](https://youtu.be/sY_aCdxWlYM)
+- [Sprint 6 report](Sprints/Sprint_6/Sprint_Report/sprint6_report.md) — included in the Sprint 6 submission; demo link pending recording.
+- [Test Plan](testing/Test_Plan.md)
+- [Test Cases](testing/Test_Cases.md)
+- [Test Log](testing/Test_Log.md)
+- [Client organization](https://conversationstoremember.org/)
 
-## License
+Final system documentation, user manual, training evidence and final demo links should be added when their repository locations are confirmed.
 
-**License not yet confirmed.** Add a `LICENSE` or `LICENSE.txt` file after the project team and client agree on the permitted use and distribution of the source. Do not assume an MIT license has already been granted.
