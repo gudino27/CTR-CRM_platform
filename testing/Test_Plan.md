@@ -3,10 +3,10 @@
 **Project:** Conversations to Remember (CTR) Social Scheduler  
 **Document Type:** Software Test Plan  
 **Prepared Date:** November 9, 2026  
-**Last Reviewed:** November 17, 2026  
+**Last Reviewed:** December 3, 2026  
 **Testing Environment:** Local Development and Test Environments  
 **Testing Framework:** Node.js Built-in Test Runner  
-**Document Status:** Reviewed — internal results recorded; client-dependent verification open
+**Document Status:** Final local automated regression completed; deployed verification and client acceptance remain open
 
 ---
 
@@ -14,209 +14,110 @@
 
 ### 1.1 Purpose
 
-This document defines the testing strategy, scope, methods, environment, and completion criteria for the Conversations to Remember (CTR) Social Scheduler application.
-
-The purpose of testing is to verify that the application functions according to the project requirements, maintains data integrity, handles invalid inputs correctly, and supports reliable social media scheduling and management.
-
-Testing also aims to identify software defects before final deployment and ensure that the system meets the client's operational expectations.
+This document defines the testing strategy, scope, methods, environment and completion criteria for the CTR Social Scheduler. Testing verifies requirements, data integrity, handling of invalid inputs and reliable scheduling and management before final deployment.
 
 ### 1.2 Project Overview
 
-The CTR Social Scheduler is a web-based application developed to help Conversations to Remember manage social media content across Facebook, Instagram, and LinkedIn.
-
-The application supports post creation, media management, recurring schedules, content rotation, Google Calendar synchronization, and integration with n8n for publishing workflows.
-
-The system includes a web frontend, a Node.js backend, a database, and integrations with external services.
-
-The testing process covers individual backend functions, API operations, database interactions, user workflows, and external integrations.
+The web application helps Conversations to Remember manage Facebook, Instagram and LinkedIn content. It supports post creation, media management, recurring schedules, content rotation, Google Calendar synchronization and n8n publishing integration. Testing covers its web frontend, Node.js backend, database and external services.
 
 ## 2. Testing Objectives
 
-The primary testing objectives are to:
-
-1. Verify that implemented features operate according to their requirements.
-2. Confirm that scheduling calculations produce correct dates, times, and posting sequences.
-3. Validate post creation, editing, scheduling, status updates, and deletion.
-4. Ensure uploaded images satisfy platform-specific requirements.
-5. Verify that database operations preserve data and maintain referential integrity.
-6. Confirm that publishing payloads match the expected n8n interface.
-7. Verify Google Calendar and Google Drive integration in a controlled test environment.
-8. Validate user authentication and role-based access restrictions.
-9. Identify and document software defects before final delivery.
-10. Confirm that client-requested functionality works as expected.
+1. Verify implemented features against requirements.
+2. Confirm dates, times, recurring posting sequences and color rotation.
+3. Validate creation, editing, scheduling, status changes, requeue and deletion.
+4. Verify platform-specific image validation.
+5. Verify persistence and referential integrity.
+6. Confirm n8n publishing payloads and callback handling.
+7. Verify Calendar and Drive integrations in an authorized test environment.
+8. Validate authentication and role-based restrictions.
+9. Identify and document defects before delivery.
+10. Confirm client-requested functionality and record acceptance or exceptions.
 
 ## 3. Scope of Testing
 
 ### 3.1 Backend Functionality
 
-Backend testing covers the following components:
-
 | Component | Testing Scope |
 |---|---|
 | Date and Time | Date validation, time zones, daylight-saving time |
-| Scheduling | Posting days, posting times, recurring slots, color rotation |
+| Scheduling | Recurring slots, posting days and times, post type/color rotation, platform on/off and missed library posts |
 | Post Management | Creation, editing, deletion, status updates, requeuing |
-| Image Validation | Formats, dimensions, file sizes, aspect ratios |
-| Image Metadata | Identification and extraction of image information |
+| Image Validation | Format, dimensions, file size, aspect ratio |
+| Image Metadata | Header identification and metadata extraction |
 | Database | Initialization, migrations, persistence, constraints |
-| Google Calendar | Event formatting and synchronization |
-| Google Authentication | OAuth2 client configuration |
-| Publishing | Webhook routing and payload validation |
-| API Endpoints | Input validation, HTTP responses, error handling |
+| Google Calendar | Event formatting, creation, update, removal, two-way synchronization |
+| Google Authentication | OAuth2 setup; mocked Google Workspace identity and authorized user policy |
+| Publishing | Webhook routing, payload validation, callbacks, failure/retry, unconfirmed alerts and dry-run |
+| API Endpoints | Input validation, HTTP responses, authorization, error handling |
+| Archive / Activity | Archive lifecycle, guarded permanent deletion, audit and notifications |
 
 ### 3.2 Frontend Functionality
 
-Frontend testing covers current user-facing features. Previously reported cases TC-091–TC-105 were marked Pass by the project tester. The newer final-release scenarios TC-129–TC-137 remain planned or blocked.
-
 | Feature | Testing Scope |
 |---|---|
-| Compose | Required caption and image, optional alt text, library vs fixed-date posts, safe preview |
-| Library | Waiting/scheduled/failed posts, editing, failed-post requeue, post status |
-| Calendar | Monthly view, platforms, empty/fixed/locked slots, type/color rotation, holiday insertion |
-| Inventory | Content coverage by platform, type/color, monthly indicators and near-term gaps |
-| Media | JPEG conversion, upload/preview, rotate, image metadata, deletion, restoration and permissions |
-| Platforms | Weekday/time rules, LinkedIn alternate weeks, post types and Calendar colors |
-| Users | Admin/Manager/Team Member role controls, allowed user management |
-| Permissions | Super Admin access and correct enforcement |
+| Compose | Required caption/image, optional alt text, library vs fixed-date, preview |
+| Library | Waiting/scheduled/failed/unconfirmed posts, edits, failed-post requeue and confirmation |
+| Calendar | Monthly view, platform, empty/fixed/locked slots, type/color rotation and holiday insertion |
+| Inventory | Platform/type/color coverage, monthly counts and near-term gaps |
+| Media | JPEG conversion, upload/preview, rotate, metadata, deletion, restoration and permissions |
+| Platforms | Weekday/time rules, LinkedIn alternate weeks, post types, Calendar colors and on/off |
+| Users | Admin/Manager/Team Member controls and allowed user management |
+| Permissions | Super Admin access and enforcement |
 | Activity | Auditable changes and restricted visibility |
 | Archive | Published-post retention and client-approved archival behavior |
-| Notifications | Failed/not-confirmed post alerts and resolution |
-| Sign-in | Test account picker and production Google Workspace sign-in when configured |
+| Notifications | Failed/not-confirmed alerts and resolution |
+| Sign-in | Test account picker; production Google Workspace sign-in when configured |
 
-**Change in scope:** The client removed the pause function from the required UI. Historical pause tests are retained but not used as current client acceptance criteria. The present Calendar interface is monthly, rather than the earlier Queue/Schedule design.
+Earlier manual TC-091–105 were reported as passes. TC-102 (pause UI) is retained as historical evidence only. The client removed pause/resume and manual missed-post choices; current backend TC-118/119 now verify on/off and automatic reassignment. The current Calendar interface is monthly rather than the earlier Queue/Schedule design. TC-129–137 remain deployed/manual checks; their seven automated counterparts do not replace them.
 
 ### 3.3 External Integrations
 
-The following services require integration testing:
+- Google Calendar: event creation, modification, removal, two-way sync and preservation of historical events.
+- Google Drive: image upload, stored links, retrieval and approved staff access.
+- n8n: publishing requests, payloads, status callbacks, unconfirmed alerts and retry.
+- Database: persistent data storage and retrieval; production configuration verification.
 
-- **Google Calendar:** Verify event creation, modification, removal, and synchronization.
-- **Google Drive:** Verify image uploads, stored media links, and retrieval.
-- **n8n:** Verify publishing requests, webhook payloads, and status callbacks.
-- **Database:** Verify persistent data storage and retrieval.
-
-External services will be tested using designated test resources before production deployment.
+Use designated test resources before production deployment.
 
 ### 3.4 Testing Limitations
 
-The following areas are not fully covered by the initial automated test suite:
-
-- Actual publishing to Facebook, Instagram, and LinkedIn.
-- Complete Google Workspace integration.
-- Final production deployment and hosting.
-- Current-release regression for new UI, roles, calendar rotation and inventory.
-- Google Workspace sign-in and two-step protection in the actual client environment.
-- n8n callbacks and confirmation status in the approved workflow.
-- Direct Google Drive file sharing to authorized staff.
-- Google test calendar verification and test/production isolation.
-- Client deployment, archiving policy and final acceptance.
-
-These areas are tracked as **Partial**, **Blocked**, or **Pending** rather than counted as passed.
+The final local suite does not establish actual Facebook/Instagram/LinkedIn publishing, live Google Workspace identity/2-step protection, actual Calendar and Drive access, real n8n callbacks, deployed test/production isolation, final current-page manual regression, production hosting, archive policy or formal client acceptance. These remain Partial, Blocked or Pending where appropriate.
 
 ## 4. Testing Strategy and Methodology
 
-The testing process combines automated and manual testing.
-
 ### 4.1 Unit Testing
 
-Unit testing verifies individual functions and components independently.
-
-Examples include:
-
-- Date and time conversions.
-- Scheduling calculations.
-- Color and post type rotations.
-- Image validation rules.
-- Image metadata extraction.
-- Publishing payload construction.
-
-**Framework:** Node.js Built-in Test Runner (`node --test`)
-
-**Location:** `scheduler/server/test/unit/`
-
-**Execution:** Automated
+Verify individual functions independently: date/time conversion, scheduling, color and post type rotations, image validation/metadata, webhook payload construction and permissions. Use `node --test` in `scheduler/server/test/unit/`.
 
 ### 4.2 Integration Testing
 
-Integration testing verifies interactions between application components.
-
-Examples include:
-
-- API requests and database operations.
-- Post creation and scheduling updates.
-- Database initialization and migrations.
-- Post status changes and requeuing.
-- Calendar synchronization.
-- Media storage and retrieval.
-
-Local integration tests use temporary or in-memory databases.
-
-External integration tests will use dedicated test accounts and services.
-
-**Location:** `scheduler/server/test/integration/`
-
-**Execution:** Automated and manual
+Verify API requests, isolated SQLite database operations, post creation and scheduling, migrations, status changes, requeue, Calendar synchronization, media handling, authentication and archive. Local tests use in-memory or temporary databases and controlled mocks. External tests use authorized test resources. Location: `scheduler/server/test/integration/`.
 
 ### 4.3 Functional Testing
 
-Functional testing verifies that application features behave correctly from the user's perspective.
-
-Planned scenarios include:
-
-- Creating a new social media post.
-- Uploading an image.
-- Adding a post to the library.
-- Scheduling a Specific Date post.
-- Editing an existing scheduled post.
-- Changing platform posting preferences.
-- Handling schedule conflicts.
-- Managing failed or completed posts.
-- Verifying interface validation messages.
-
-Functional testing will primarily be performed through the web interface.
+Repeat current browser workflows for creating posts, uploading media, adding to Library, scheduling Specific Date posts, editing scheduled posts, changing platform settings, resolving conflicts, handling failed/completed posts, form validation and role restrictions. Record the actual result, date, build, role and evidence.
 
 ### 4.4 End-to-End Testing
 
-End-to-end testing verifies complete workflows across multiple components.
-
-A representative workflow is:
-
 1. Create a social media post.
-2. Select its platform, post type, and color.
+2. Select platform, post type and color.
 3. Upload or select an image.
 4. Save the post.
-5. Assign the post to a scheduled slot.
-6. Verify the corresponding Google Calendar event.
-7. Trigger the publishing process through the test workflow.
-8. Receive and process the publishing status callback.
-9. Verify the final status in the application.
+5. Assign the scheduled slot.
+6. Verify its actual Google test Calendar event.
+7. Trigger dispatch through the approved test workflow.
+8. Receive and process the status callback.
+9. Verify the final application and external-service status.
 
-This process will be completed in a controlled test environment before production deployment.
+The full external workflow remains open. Execute only with authorized test configuration.
 
 ### 4.5 User Acceptance Testing
 
-User acceptance testing determines whether the application meets the client's practical requirements.
-
-Testing will focus on:
-
-- Ease of creating and scheduling posts.
-- Correct posting schedules.
-- Media management.
-- Role-based access restrictions.
-- Calendar visibility and accuracy.
-- Handling special or holiday posts.
-- Overall usability and workflow efficiency.
-
-Client feedback will be used to identify any remaining changes.
+CTR stakeholders review ease of post creation and scheduling, posting accuracy, media management, role restrictions, Calendar usability, holiday workflows and overall efficiency. Record approval, exceptions and limitations.
 
 ### 4.6 Regression Testing
 
-Regression testing verifies that new changes do not break previously working functionality.
-
-The automated test suite will be rerun after significant backend changes.
-
-Relevant manual workflows will also be repeated after frontend, integration, or scheduling changes.
-
-Final regression testing will be performed on the completed application version before submission.
+Rerun the complete automated suite after significant changes and repeat relevant manual workflows. The December 3 local regression added seven A-cases and updated outdated TC-113, TC-118, TC-119 and TC-124. The final run passed 114/114. Deployed regression and external verification remain distinct; rerun after any code change or before claiming the result for a different revision.
 
 ## 5. Test Environment
 
@@ -226,7 +127,7 @@ Final regression testing will be performed on the completed application version 
 |---|---|
 | Operating System | macOS |
 | Programming Language | JavaScript |
-| Runtime | Node.js 24.8.0 |
+| Runtime | Node.js 24.23.0 (Dec 3); 24.8.0 (Nov 9); project minimum 22.13 |
 | Backend Framework | Express.js |
 | Testing Framework | Node.js Built-in Test Runner |
 | Database | SQLite |
@@ -236,85 +137,47 @@ Final regression testing will be performed on the completed application version 
 
 ### 5.2 Automated Test Execution
 
-Automated backend tests are executed from the `scheduler` directory.
+Run from `scheduler/`:
 
 ```bash
+npm ci
 npm test
 ```
 
-The command invokes the server's Node.js test runner.
+For the seven new checks only:
 
-Test results are displayed in the terminal, including the number of passed, failed, skipped, and pending tests.
+```bash
+node --test server/test/integration/finalRegression.test.js
+```
+
+The full command invokes the server workspace's Node.js test runner. Record date, tested commit/build, output, pass/fail/skip/TODO counts and evidence. Do not record unexecuted cases as passed.
 
 ### 5.3 Database Testing Environment
 
-Database tests use:
-
-- In-memory SQLite databases (`:memory:`).
-- Temporary SQLite database files.
-- Test records created specifically for verification.
-
-Testing does not modify the client's production data.
+Use in-memory SQLite (`:memory:`), temporary SQLite files and synthetic records. Do not modify client production data. MariaDB support exists; a MariaDB regression run is not evidenced by the December 3 SQLite run.
 
 ### 5.4 External Integration Environment
 
-Google Calendar, Google Drive, and n8n tests will use authorized test accounts, calendars, folders, and workflows.
-
-The application provides a test mode that separates configured test-calendar operations from production-calendar operations.
-
-The `DRY_RUN` configuration can prevent real publishing requests from being sent by the dispatcher. However, it does not automatically disable Google Calendar synchronization.
-
-Therefore, test configuration and external-service destinations must be verified before integration testing.
+Use authorized test calendars, Drive folders, accounts and n8n workflows. Verify `TEST_MODE`, `TEST_CALENDAR_ID`, test webhook destination and credentials on the running server. `DRY_RUN` prevents dispatcher network sends but does not automatically disable Calendar synchronization. Do not infer safe external configuration from a banner.
 
 ## 6. Test Data Management
 
 ### 6.1 Test Data
 
-Synthetic test data will be used whenever possible.
-
-Examples include:
-
-- Sample social media captions.
-- Test images.
-- Dummy platform records.
-- Sample posting schedules.
-- Test post types and colors.
-- Temporary database records.
-- Simulated publishing statuses.
+Use synthetic captions, test images, dummy platforms, sample dates/post types/colors, temporary database records and simulated publishing statuses.
 
 ### 6.2 Data Protection
 
-To protect client information:
-
-1. Use synthetic records for automated testing.
-2. Avoid modifying production databases.
-3. Use test calendars and test webhook endpoints.
-4. Do not commit credentials, tokens, or confidential client data.
-5. Remove temporary test resources when no longer needed.
-6. Obtain appropriate access before testing external services.
+1. Use synthetic records for automated tests.
+2. Avoid production databases.
+3. Use designated test calendars and webhook endpoints.
+4. Do not commit credentials, tokens or confidential client information.
+5. Remove temporary resources when no longer needed.
+6. Obtain appropriate authorization before external tests.
 
 ## 7. Test Case Organization
 
-Each test case will have a unique identifier using the format:
-
-**TC-XXX**
-
-Example:
-
-`TC-001: Accept valid dates`
-
-Test cases will record:
-
-| Field | Description |
-|---|---|
-| Test ID | Unique identifier |
-| Test Description | Functionality being verified |
-| Preconditions | Required setup or initial state |
-| Test Steps | Actions performed |
-| Expected Result | Correct system behavior |
-| Actual Result | Observed behavior |
-| Status | Pass, Fail, Blocked, or TODO |
-| Evidence | Screenshot, logs, or other output |
+Test IDs follow `TC-XXX`; A-suffix IDs identify the new local automated counterparts to deployed checks. Each case records its description, preconditions, steps, expected result, actual result, status and evidence. Statuses are Pass, Fail, Partial, Blocked, Pending, TODO and Retired (see Test_Cases.md).
 
 ### 7.1 Test Case Categories
 
@@ -330,265 +193,208 @@ Test cases will record:
 | TC-069–073 | Database Operations |
 | TC-074–081 | Post API Validation |
 | TC-082–090 | Post Management Integration |
-| TC-091–105 | Manual Frontend Testing |
-| TC-106–111 | External Integration and Acceptance Testing |
-| TC-112–128 | Additional Security and Integration Testing |
-| TC-129–137 | New Final-Release Functional, Integration and Deployment Regression |
+| TC-091–105 | Historical Manual Frontend Testing |
+| TC-106–111 | External Integration and Acceptance |
+| TC-112–128 | Additional Security and Integration |
+| TC-129–137 | Deployed Final-Release Functional, Integration and Deployment Regression |
+| TC-129A, TC-130A, TC-131A, TC-132A, TC-133A, TC-135A, TC-136A | Seven new local automated regression cases |
 
-Detailed results are maintained separately in `testing/Test_Log.md`.
+Detailed procedures and actual results are maintained in [Test_Cases.md](Test_Cases.md) and [Test_Log.md](Test_Log.md).
 
 ## 8. Client Requirement Verification
 
-Testing will include the requirements clarified through client correspondence.
+| Requirement | Tests | Current verification / remaining work |
+| --- | --- | --- |
+| Required caption/image; optional alt text; hashtags in caption | TC-092–095, TC-137 | Earlier frontend passed; current workflow retest pending |
+| Typed Library / Specific Date and slot displacement | TC-019–023, TC-093, TC-098, TC-132/132A | Local tests and Nov 16 in-app check; deployed holiday workflow pending |
+| Alternating Blue/Purple / holiday posts | TC-015–016, TC-021, TC-132/132A | Local projection passed; deployed workflow pending |
+| Changing schedule days/types, keeping/moving posts | TC-022–023, TC-101 | Automated and prior manual passes |
+| LinkedIn alternating weeks | TC-116, TC-131/131A | Seeded cadence/rotation passed locally; deployed settings pending |
+| Team Member/Manager/Super Admin privileges | TC-104, TC-110, TC-112–115, TC-130/130A | Local defaults and API checks passed; deployed verification pending |
+| Media restoration and Drive access | TC-103, TC-107, TC-126, TC-134 | Local tests passed; approved Drive access and restore-role checks outstanding |
+| Blackout and locked/pinned slots | TC-117, TC-120 | Automated passed |
+| Platform scheduling on/off; retired pause UI | TC-118–119, TC-102 (retired) | Current on/off and missed library behavior passed locally; old UI history retained |
+| Google Calendar sync | TC-046–052, TC-106, TC-124–125 | Automated mocks passed; actual Calendar check outstanding |
+| n8n callbacks and notifications | TC-059–068, TC-108–109, TC-121–123, TC-127–128, TC-133/133A | Local/mocked checks passed; actual workflow outstanding |
+| Workspace sign-in and two-step protection | TC-110, TC-129/129A | Mocked policy passed; real Workspace/2-step outstanding |
+| Archive and historical Calendar events | TC-135/135A | Local archive lifecycle passed; client policy and Calendar retention outstanding |
+| Test/production separation | TC-136/136A | Local routing/dry-run passed; deployed config outstanding |
+| Client acceptance | TC-111 | Pending |
 
-| Requirement | Verification Needed |
-|---|---|
-| Team Member role | Test permitted pages and enforce no scheduled-post editing |
-| Manager role | Allow content, images, schedules and settings; deny user management |
-| Super Admin | Verify user/permission management and restore-only media permissions |
-| Google Workspace sign-in | Test client Workspace membership, scheduler user list and two-step protection |
-| Holiday color rotation | Verify holiday insertion shifts subsequent Blue/Purple assignments |
-| Posting schedule changes | Verify preserve/move choice for scheduled posts |
-| Post type changes | Verify single-slot versus continuing rotation choices |
-| Platform time settings | Confirm Facebook/Instagram/LinkedIn cadence and editable times |
-| LinkedIn biweekly recurrence | Verify alternating Mon/Wed/Fri and Tue/Thu including year boundary |
-| Required media | Confirm caption+image required, optional alt text, JPEG conversion |
-| Deleted media | Verify retention and Super Admin restoration |
-| Blackout/fixed dates | Verify Specific Date precedence and blackout handling |
-| Google Calendar | Verify a created event and preservation of past events |
-| n8n callback | Verify posted, failed, unconfirmed, requeue and callback secret |
-| Archive | Confirm retention policy once client decides |
-| Removed pause UI | Verify not presented as a current client requirement |
-
-Requirements without a finalized implementation or decision will remain pending until they can be verified.
-
-Additional acceptance tests will be created when the client's remaining decisions are confirmed.
-
+Requirements without finalized decisions or available external access remain open. Additional acceptance tests may be added when the remaining decisions are confirmed.
 ## 9. Test Execution Procedure
-
-Testing will follow a consistent process.
 
 ### Step 1: Prepare the Environment
 
-- Confirm the application version and Git commit.
-- Verify test configuration.
-- Prepare synthetic test data.
-- Confirm that external production services are not targeted.
+Confirm version and Git commit, dependencies, test configuration, synthetic data and safe service destinations.
 
 ### Step 2: Execute Automated Tests
 
-Run the automated backend test suite:
-
-```bash
-npm test
-```
-
-Review the results and identify failed or pending tests.
+Run `npm test`; review failures and pending tests. Keep the console output.
 
 ### Step 3: Analyze Failures
 
-For each failure:
-
-1. Review the error message.
-2. Determine whether the problem is in the test code, test environment, or application.
-3. Document confirmed application defects.
-4. Coordinate fixes with the development team.
-5. Rerun affected tests after corrections.
+Review errors; identify environment, test-code or application cause; track confirmed defects; coordinate corrections; rerun affected tests. Do not weaken valid assertions just to obtain a pass.
 
 ### Step 4: Perform Manual Testing
 
-Execute frontend and user workflow tests.
-
-Record actual results and screenshots.
+Execute current frontend and role workflows. Record expected/actual results, build, screenshots and status.
 
 ### Step 5: Perform Integration Testing
 
-Verify external connections and data synchronization using approved test services.
+Verify external connections, payloads, callbacks and synchronization using approved test services.
 
 ### Step 6: Conduct Regression Testing
 
-Rerun automated tests and important user workflows after development changes.
+Rerun automated tests and relevant user workflows after changes. Verify the release revision and record any limitations.
 
 ### Step 7: Finalize Results
 
-Update the test log, summarize remaining defects, and prepare results for the final report.
+Update the test log and test cases, summarize remaining defects or blockers, record evidence and prepare the final report.
 
 ## 10. Defect Management
-
-Defects will be documented and tracked until resolved or formally accepted.
 
 ### 10.1 Defect Severity
 
 | Severity | Description |
 |---|---|
-| Critical | Prevents core application operation or risks serious data loss |
+| Critical | Prevents core operation or risks serious data loss |
 | High | Major feature fails or produces incorrect results |
-| Medium | Feature works incorrectly but a workaround exists |
-| Low | Minor visual, usability, or noncritical issue |
+| Medium | Feature works incorrectly but has a workaround |
+| Low | Minor visual, usability or noncritical issue |
 
 ### 10.2 Defect Reporting
 
-Each confirmed defect should include:
-
-- Defect ID.
-- Related test case.
-- Description.
-- Steps to reproduce.
-- Expected behavior.
-- Actual behavior.
-- Severity.
-- Screenshot or log evidence.
-- Resolution status.
-
-Defects will be recorded in `testing/Bug_Report.md` or linked GitHub issues.
+Record ID, related test, description, reproduction steps, expected/actual behavior, severity, evidence and resolution. Record confirmed defects in `testing/Bug_Report.md` or linked GitHub issues. Distinguish environment/setup and obsolete test assumptions from confirmed application defects.
 
 ## 11. Entry and Exit Criteria
 
 ### 11.1 Entry Criteria
 
-Testing may begin when:
-
-- Relevant functionality is available in the local or test environment.
-- Required dependencies are installed.
-- Test data and environment configurations are prepared.
-- Expected behavior is sufficiently defined.
-- Testing can be performed without affecting production resources.
-
-Features that are still under development may have planned test cases, but execution will be deferred.
+Relevant functionality is available in the local/test environment; dependencies installed; test data and safe configuration prepared; expected behavior defined; production resources protected. Defer incomplete features as planned cases.
 
 ### 11.2 Exit Criteria
 
-Final testing will be considered complete when:
+1. Execute critical planned tests.
+2. Pass automated tests on the final application revision.
+3. Resolve or explicitly accept critical/high-severity defects.
+4. Verify core user workflows.
+5. Verify external integrations in an authorized environment.
+6. Verify or explicitly document outstanding client requirements.
+7. Complete regression testing and record evidence.
+8. Document client acceptance or accepted exceptions.
 
-1. All planned critical test cases have been executed.
-2. Automated tests pass on the final application version.
-3. Critical and high-severity defects have been resolved or explicitly accepted.
-4. Core user workflows have been verified.
-5. External integrations have been tested in an authorized environment.
-6. Client requirements have been verified or documented as outstanding.
-7. Regression testing has been completed.
-8. Test evidence and results are documented.
-
-Any uncompleted tests or accepted limitations will be clearly identified in the final report.
+The local automated suite criterion is met for the December 3 tested working tree; the remaining deployment, client and final revision evidence criteria are still open.
 
 ## 12. Testing Schedule
 
-| Target Date | Planned Activity |
+| Target Date | Planned Activity / Recorded Progress |
 |---|---|
-| November 9, 2026 | Initial backend unit and integration tests |
-| November 10–19 | Continue test preparation, functional testing, and issue tracking |
+| November 9, 2026 | Initial backend unit and integration tests; 107 passed |
+| November 10–19 | Test preparation, functional testing and issue tracking; Nov 16 guided browser checks |
 | November 20 | Prepare preliminary testing results for poster review |
 | November 23–30 | Continue integration testing and verify client-requested changes |
-| November 30 | Poster printing submission |
-| December 1–4 | Complete remaining tests, regression testing, and documentation |
-| December 4 | Final project completion deadline |
-| December 8 | Final showcase |
+| November 30 | Poster printing submission (original target) |
+| December 1–4 | Remaining tests, regression and documentation; Dec 3 final automated run 114/114 |
+| December 4 | Final project completion deadline (original plan) |
+| December 8 | Final showcase (original plan) |
 
-The schedule may be adjusted based on remaining development tasks and client availability.
+The original planned dates are retained; completion of activities other than the recorded test runs is not asserted.
 
 ## 13. Roles and Responsibilities
 
 | Responsibility | Assigned To |
 |---|---|
-| Develop and maintain automated tests | Jaime / project team |
-| Execute automated backend tests | Project team with server access |
+| Develop and maintain automated tests | Project team (Jaime / Alice) |
+| Execute automated backend tests | Project team with local or server access |
 | Perform frontend and role tests | Alice / project team |
 | Verify Google Calendar, Drive, n8n and server configuration | Jaime, with client credentials when required |
 | Investigate and fix software defects | Development team |
 | Verify corrected defects | Project team |
-| Perform client acceptance and approve deployment/archiving | Robert, Ilana and CTR stakeholders |
+| Client acceptance and deployment/archiving approval | Robert, Ilana and CTR stakeholders |
 | Maintain test plan/cases/log and final report | Alice / project team |
-| Complete final regression on deployed code | Project team |
+| Complete final deployed regression | Project team |
 
-Testing and development tasks will be coordinated to avoid conflicting changes in the shared repository.
+Coordinate changes to avoid conflicts in the shared repository.
 
 ## 14. Testing Risks and Mitigation
 
 | Risk | Mitigation |
 |---|---|
-| Unfinished application features | Prepare tests and defer execution |
-| Uncommitted development changes | Test identified commits and coordinate updates |
-| External service access limitations | Use available test environments and document blocked tests |
-| Accidental production changes | Isolate test databases and verify service destinations |
-| Schedule changes affecting existing tests | Rerun scheduling and regression tests |
-| Limited time before final submission | Prioritize core workflows and high-risk functions |
-| Unresolved client decisions | Track pending requirements separately |
+| Unfinished features | Prepare tests; defer and document execution |
+| Uncommitted development changes | Record tested revision; coordinate and rerun after changes |
+| External service access | Use approved test resources and record Blocked cases |
+| Accidental production changes | Isolate test data; verify destinations and dry-run settings |
+| Schedule changes affecting tests | Rerun scheduling and regression checks |
+| Limited time before submission | Prioritize core workflows and high-risk functions |
+| Unresolved client decisions | Track pending cases and accepted limitations separately |
 
 ## 15. Testing Deliverables
 
-The following testing artifacts will be maintained in the repository:
-
 | Artifact | Purpose |
 |---|---|
-| `Test_Plan.md` | Testing strategy, scope, and execution process |
-| `Test_Cases.md` | Detailed test cases and expected results |
-| `Test_Log.md` | Actual test results and execution history |
-| Bug reports or issue tracker entries (when defects are confirmed) | Confirmed defects and resolutions |
-| `evidence/` | Screenshots and supporting test results |
-| Automated test files | Executable backend test cases |
+| `Test_Plan.md` | Strategy, scope and execution process |
+| `Test_Cases.md` | Test cases, expected results and status |
+| `Test_Log.md` | Actual results, execution history and blockers |
+| Bug reports / issue tracker entries | Confirmed defects and resolutions |
+| `evidence/` | Console screenshots and supporting records |
+| Automated test files | Executable backend cases, including `finalRegression.test.js` |
 
-These artifacts will support the Testing section of the final capstone report and provide evidence of the project's verification process.
+These artifacts support the Testing section of the final capstone report and verification evidence.
 
+## 16. Current Testing Status (December 3, 2026)
 
-## 16. Current Testing Status (November 17, 2026)
+### 16.1 Recorded Automated Runs
 
-### 16.1 Last Recorded Automated Run
+| Date / run | Executed | Passed | Failed | Skipped | TODO |
+| --- | --- | --- | --- | --- | --- |
+| Nov 9 — historical backend suite | 107 | 107 | 0 | 0 | 0 |
+| Dec 3 — seven new regression tests | 7 | 7 | 0 | 0 | 0 |
+| Dec 3 — initial complete suite | 114 | 111 | 3 | 0 | 0 |
+| Dec 3 — final complete suite | 114 | 114 | 0 | 0 | 0 |
 
-The repository currently contains **27 named JavaScript test files** (8 unit and 19 integration files) with **107 named cases**.
+**Final local automated pass rate:** 100% (114/114); zero failures, cancellations, skipped or TODO.
 
-| Automated Result — November 9, 2026 | Count |
-|---|---:|
-| Total executed | 107 |
-| Passed | 107 |
-| Failed | 0 |
-| Skipped | 0 |
-| TODO | 0 |
-| Historical automated pass rate | 100% |
+TC-113 was updated for the Manager default permissions introduced in the November 13 changes. Initial full-suite failures TC-118 and TC-119 exercised removed pause/resume operations; TC-124 also used the obsolete paused field. Tests were updated to use the current enabled/disabled behavior, including explicit synchronization in TC-124. All three passed individually and in the final full-suite run. No application code fix is claimed. TC-119 verifies missed library posts; missed Specific Date post behavior is not covered by that replacement.
 
-**Important:** The November 17 review inspected the repository, but **did not execute** a new backend run. Do not claim the latest changes are regression-tested until `npm test` is rerun on the final commit.
+Repository baseline reviewed: [`9112dae`](https://github.com/gudino27/CTR-CRM_platform/commit/9112daec92950aa66f75d6bb111cfa90a2a75ed5) (Nov 20). The Dec 3 run includes local test-file edits not yet committed; the exact final commit SHA is not yet recorded. Rerun if the application changes or before claiming results for a different commit.
+
+[Final regression console screenshot](evidence/sprint6_final_regression_results.png) (Dec 3, supplied by tester). Previous evidence: [final_test_results_1.png](evidence/final_test_results_1.png) and [final_test_results_2.png](evidence/final_test_results_2.png) (Nov 9).
 
 ### 16.2 Manual Results and External Limitations
 
-The project tester previously confirmed **15 Pass** outcomes for TC-091–TC-105. One historical UI test (TC-102, pause) is now retired from current client acceptance.
+The tester previously reported 15 frontend passes, including retired pause UI TC-102. November 16 browser observations confirmed fixed-date posting within the Scheduler, media preview and selected role restrictions; the Drive direct link requested access. The seven new A-cases passed locally, while the original nine deployed final-release cases remain open.
 
-Guided browser tests on November 16 observed a successfully saved Facebook Specific Date post and its placement on the Scheduler Calendar, Media preview and post association, Team Member denial of direct access to restricted pages, and Admin access to Users but not Permissions. The Google Drive direct link requested access.
+| Group | Pass | Partial | Blocked | Pending | Total |
+| --- | --- | --- | --- | --- | --- |
+| Current automated TC-001–090, TC-112–128, seven A-cases | 114 | 0 | 0 | 0 | 114 |
+| Historical/reported frontend TC-091–105 | 15 | 0 | 0 | 0 | 15 |
+| External/acceptance TC-106–111 | 0 | 3 | 2 | 1 | 6 |
+| Deployed final-release TC-129–137 | 0 | 0 | 4 | 5 | 9 |
+| **Total** | 129 | 3 | 6 | 6 | 144 |
 
-Six original external/acceptance cases (TC-106–TC-111) still require full verification. Nine final-release cases (TC-129–TC-137) cover new client requirements, permissions, Google Workspace sign-in, deployment, callbacks and archiving.
-
-| Documented category | Pass | Partial | Blocked | Pending |
-|---|---:|---:|---:|---:|
-| 107 historical automated cases | 107 | 0 | 0 | 0 |
-| 15 reported frontend cases | 15 | 0 | 0 | 0 |
-| 6 external/acceptance cases | 0 | 3 | 2 | 1 |
-| 9 new final-release cases | 0 | 0 | 4 | 5 |
-| **Total (137)** | **122** | **3** | **6** | **6** |
-
-The 122 recorded passes are **historical/reported**, not proof that every current deployment requirement has passed.
+The 114 automated passes are from the December 3 local working-tree run. The 15 frontend passes are historical/tester-reported; TC-102 is a retired UI feature. The 15 external/deployed cases remain 3 Partial, 6 Blocked and 6 Pending. Seven A-cases are separate executable checks and do not convert their parent deployed cases to Pass. The aggregate 129 recorded passes must not be presented as a production acceptance pass rate.
 
 ### 16.3 Remaining Verification Before Client Handoff
 
-1. Rerun `npm test` and record the final Git commit and console results.
-2. Verify the Facebook test post in the actual Google test calendar, with correct event details.
-3. Confirm Google Drive file access for approved staff, plus Super Admin-only restoration.
-4. Verify n8n webhook payloads, `posted`/`failed` callbacks, unconfirmed alert and retry in an approved test environment.
-5. Complete production Google Workspace sign-in restrictions and role/API checks.
-6. Confirm alternating LinkedIn cadence, holiday rotation and current-page regression cases.
-7. Document the client decision about archiving old published posts; preserve historical Calendar entries.
-8. Confirm final website deployment path (subdomain or proxy route) and secure settings.
-9. Obtain client acceptance or a written list of accepted limitations.
+| Outstanding item | Needed from | Tracking |
+| --- | --- | --- |
+| Confirm test Calendar identity, event details, two-way sync and OAuth refresh | Jaime | TC-106 |
+| Confirm Drive folder, approved sharing and Super Admin media restore | Jaime / client | TC-107, TC-134 |
+| Verify n8n execution, payload, posted/failed callback with secret, unconfirmed alerts and retries | Jaime / client n8n maintainer | TC-108, TC-109, TC-133 |
+| Configure client Workspace OAuth, authorized accounts and initial Super Admins; verify deployed SSO and roles | Client with Jaime | TC-110, TC-129, TC-130 |
+| Choose subdomain / reverse proxy and verify safe server configuration | Client with Jaime | TC-136, deployment handoff |
+| Confirm deployed LinkedIn cadence, holiday insertion, current pages and permissions | Project team with client access | TC-131, TC-132, TC-137 |
+| Decide automatic versus manual archive and historical Google Calendar retention | Client | TC-135 |
+| Document final client approval or accepted limitations | Robert, Ilana and CTR stakeholders | TC-111 |
 
-Do not run live social-media publishing tests without explicit client authorization.
-
+Record final Git commit and console evidence after changes are committed. Rerun if code changes. Do not execute live social-media publishing without explicit client authorization.
 ### 16.4 Test and Production Separation
 
-`TEST_MODE=true` should direct scheduling to `TEST_CALENDAR_ID` and use the test webhook destination. `DRY_RUN=true` should log dispatches without sending. These settings must be confirmed on the running server, not inferred solely from the visible banner. In production, Google Workspace credentials and an authorized domain/user list must be configured. Secrets and tokens must not enter GitHub.
+`TEST_MODE=true` should direct Calendar synchronization to `TEST_CALENDAR_ID` and publishing to the test webhook destination. `DRY_RUN=true` should record dispatcher activity without a network send. TC-136A verifies local routing and dry-run behavior; these settings still need to be confirmed on the running server. Production Workspace credentials, authorized domain/user list and safe hosting must be configured by authorized staff. Secrets and tokens must not enter GitHub.
 
 ---
 
 ## 17. Conclusion
 
-The CTR Social Scheduler's previously documented automated run passed all **107 backend tests** on November 9, 2026. The project tester reported **15 historical frontend passes**. Focused manual checks on November 16 confirmed fixed-date post scheduling within the web application, media preview and selected role restrictions.
-
-The latest review adds nine final-release regression cases and separates completed internal checks from third-party verification. Google Calendar was not inspected outside the app; direct Drive access was denied for the tester's account; n8n execution history and production Google Workspace authentication were unavailable; final client acceptance remains pending.
-
-**Current record:** 137 documented cases, including 122 prior/reported Pass, 3 Partial, 6 Blocked and 6 Pending. The test documentation can be finalized now, but **final release verification cannot be represented as complete** until remaining evidence is collected.
+The CTR Social Scheduler passed **114 of 114 local automated tests on December 3, 2026**. The earlier November 9 run passed 107 tests. Fifteen earlier frontend passes remain historical/reported, including retired TC-102. The overall inventory now includes 144 cases, with 129 recorded passes, 3 Partial, 6 Blocked and 6 Pending. Final automated regression is documented. External integrations, deployed manual verification, deployment configuration and client acceptance remain open; final production verification cannot be represented as complete.

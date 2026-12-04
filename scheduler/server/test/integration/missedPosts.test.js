@@ -11,8 +11,8 @@ import {
   syncPlatform,
 } from '../../src/services/sync.js';
 
-// TC-119: Handle posts missed while a platform was paused.
-test('TC-119: Resolve missed posts after a pause', async () => {
+// TC-119: Handle posts missed while a platform was disabled.
+test('TC-119: Resolve missed posts after disabling a platform', async () => {
   setCalendarClient(null);
 
   const db = await openDb(':memory:');
@@ -114,15 +114,26 @@ test('TC-119: Resolve missed posts after a pause', async () => {
       };
     }
 
-    // 1. Pause the platform.
-    const paused = await request(
+    // 1. Disable the platform.
+    const disabled = await request(
       `/api/platforms/${platformId}`,
       'PATCH',
-      { paused: true }
+      { enabled: false }
     );
 
-    assert.equal(paused.status, 200);
-    assert.equal(paused.data.paused, true);
+    assert.equal(disabled.status, 200);
+    assert.equal(disabled.data.enabled, false);
+
+    // Verify publishing times are cleared.
+    for (const original of scheduled) {
+      const post = await db.get(
+        'SELECT * FROM post WHERE id = ?',
+        [original.id]
+      );
+
+      assert.equal(post.scheduledAt, null);
+      assert.equal(post.status, 'queued');
+    }
 
     // 2. Advance the clock beyond all three posting times.
     const lastSlot = scheduled.at(-1);
@@ -133,102 +144,50 @@ test('TC-119: Resolve missed posts after a pause', async () => {
       ).toISOString()
     );
 
-    // The three posts should appear as missed.
-    const missed = await request(
-      `/api/platforms/${platformId}/missed`
+    // 3. Enable the platform again.
+    const enabled = await request(
+      `/api/platforms/${platformId}`,
+      'PATCH',
+      { enabled: true }
     );
 
-    assert.equal(missed.status, 200);
-    assert.equal(missed.data.length, 3);
+    assert.equal(enabled.status, 200);
+    assert.equal(enabled.data.enabled, true);
 
-    assert.deepEqual(
-      missed.data.map(p => p.id).sort((a, b) => a - b),
-      scheduled.map(p => p.id).sort((a, b) => a - b)
-    );
+    // 4. Verify all missed library posts are rescheduled.
+    const assignedSlots = new Set();
 
-    const [returnPost, datePost, skipPost] = scheduled;
+    for (const original of scheduled) {
+      const post = await db.get(
+        'SELECT * FROM post WHERE id = ?',
+        [original.id]
+      );
 
-    // Choose a specific future date for the second post.
-    const future = new Date(
-      `${lastSlot.date}T12:00:00Z`
-    );
+      const newSlot = await db.get(
+        'SELECT * FROM slot WHERE postId = ?',
+        [original.id]
+      );
 
-    future.setUTCDate(future.getUTCDate() + 28);
+      assert.equal(post.kind, 'library');
+      assert.equal(post.status, 'queued');
 
-    const fixedAt =
-      `${future.toISOString().slice(0, 10)}T13:00`;
+      assert.ok(newSlot);
+      assert.ok(
+        newSlot.scheduledAt > clock.now().toISOString()
+      );
 
-    // 3. Resume and apply all three choices.
-    const resumed = await request(
-      `/api/platforms/${platformId}/resume`,
-      'POST',
-      {
-        choices: [
-          {
-            postId: returnPost.id,
-            action: 'library',
-          },
-          {
-            postId: datePost.id,
-            action: 'date',
-            fixedAt,
-          },
-          {
-            postId: skipPost.id,
-            action: 'skip',
-          },
-        ],
-      }
-    );
+      assert.ok(newSlot.date > original.date);
 
-    assert.equal(resumed.status, 200);
-    assert.equal(resumed.data.paused, false);
+      assert.equal(
+        post.scheduledAt,
+        newSlot.scheduledAt
+      );
 
-    // 4. Return to Library: post gets a new future slot.
-    const returned = await db.get(
-      'SELECT * FROM post WHERE id = ?',
-      [returnPost.id]
-    );
+      assignedSlots.add(newSlot.id);
+    }
 
-    const newSlot = await db.get(
-      'SELECT * FROM slot WHERE postId = ?',
-      [returnPost.id]
-    );
-
-    assert.equal(returned.kind, 'library');
-    assert.equal(returned.status, 'queued');
-    assert.ok(newSlot);
-    assert.ok(newSlot.scheduledAt > clock.now().toISOString());
-    assert.ok(newSlot.date > returnPost.date);
-
-    // 5. Choose New Date: post becomes fixed.
-    const dated = await db.get(
-      'SELECT * FROM post WHERE id = ?',
-      [datePost.id]
-    );
-
-    assert.equal(dated.kind, 'fixed');
-    assert.equal(dated.fixedAt, fixedAt);
-    assert.equal(dated.status, 'queued');
-    assert.ok(dated.scheduledAt > clock.now().toISOString());
-
-    // 6. Skip: post is marked failed.
-    const skipped = await db.get(
-      'SELECT * FROM post WHERE id = ?',
-      [skipPost.id]
-    );
-
-    assert.equal(skipped.status, 'failed');
-    assert.equal(skipped.lastError, 'Skipped after pause');
-    assert.equal(skipped.scheduledAt, null);
-
-    // 7. Resumed platform has no unresolved missed posts.
-    const remaining = await request(
-      `/api/platforms/${platformId}/missed`
-    );
-
-    assert.equal(remaining.status, 200);
-    assert.deepEqual(remaining.data, []);
+    // Each post must have its own future slot.
+    assert.equal(assignedSlots.size, 3);
 
   } finally {
     clock.reset();

@@ -10,8 +10,8 @@ import {
   syncPlatform,
 } from '../../src/services/sync.js';
 
-// TC-118: Pause and resume platform scheduling.
-test('TC-118: Pause and resume scheduling', async () => {
+// TC-118: Disable and enable platform scheduling.
+test('TC-118: Disable and enable platform scheduling', async () => {
   setCalendarClient(null);
 
   const db = await openDb(':memory:');
@@ -126,73 +126,51 @@ test('TC-118: Pause and resume scheduling', async () => {
       };
     }
 
-    // 1. Pause the platform.
-    const paused = await request(
+        // 1. Disable the platform.
+    const disabled = await request(
       `/api/platforms/${platformId}`,
       'PATCH',
-      { paused: true }
+      { enabled: false }
     );
 
-    assert.equal(paused.status, 200);
-    assert.equal(paused.data.paused, true);
+    assert.equal(disabled.status, 200);
+    assert.equal(disabled.data.enabled, false);
 
     // 2. Publishing time must be cleared.
-    const pausedPost = await getPost();
+    const disabledPost = await getPost();
 
-    assert.equal(pausedPost.scheduledAt, null);
-    assert.equal(pausedPost.status, 'queued');
+    assert.equal(disabledPost.scheduledAt, null);
+    assert.equal(disabledPost.status, 'queued');
 
-    // The existing slot assignment must remain.
-    const pausedSlot = await getAssignedSlot();
+    // Existing slot assignment must remain.
+    const disabledSlot = await getAssignedSlot();
 
-    assert.ok(pausedSlot);
-    assert.equal(pausedSlot.id, originalSlot.id);
-    assert.equal(pausedSlot.date, originalSlot.date);
+    assert.ok(disabledSlot);
+    assert.equal(disabledSlot.id, originalSlot.id);
+    assert.equal(disabledSlot.date, originalSlot.date);
 
-    // No posts have been missed yet.
-    const missed = await request(
-      `/api/platforms/${platformId}/missed`,
-      'GET'
+    // 3. Enable the platform again.
+    const enabled = await request(
+      `/api/platforms/${platformId}`,
+      'PATCH',
+      { enabled: true }
     );
 
-    assert.equal(missed.status, 200);
-    assert.deepEqual(missed.data, []);
-
-    // 3. Resume scheduling.
-    const resumed = await request(
-      `/api/platforms/${platformId}/resume`,
-      'POST',
-      { choices: [] }
-    );
-
-    assert.equal(resumed.status, 200);
-    assert.equal(resumed.data.paused, false);
+    assert.equal(enabled.status, 200);
+    assert.equal(enabled.data.enabled, true);
 
     // Original scheduled time must be restored.
-    const resumedPost = await getPost();
-    const resumedSlot = await getAssignedSlot();
+    const enabledPost = await getPost();
+    const enabledSlot = await getAssignedSlot();
 
     assert.equal(
-      resumedPost.scheduledAt,
+      enabledPost.scheduledAt,
       originalPost.scheduledAt
     );
 
-    assert.equal(
-      resumedSlot.id,
-      originalSlot.id
-    );
-
-    assert.equal(resumedPost.status, 'queued');
-
-    // 4. Cannot resume an active platform again.
-    const duplicateResume = await request(
-      `/api/platforms/${platformId}/resume`,
-      'POST',
-      { choices: [] }
-    );
-
-    assert.equal(duplicateResume.status, 409);
-
+    assert.equal(enabledSlot.id, originalSlot.id);
+    assert.equal(enabledPost.status, 'queued');
+    
   } finally {
     if (server) {
       await new Promise((resolve, reject) => {

@@ -167,13 +167,18 @@ test('TC-124: Create, update, and remove Calendar events', async () => {
       'Unchanged events must not be updated again'
     );
 
-    // 4. Pause the platform.
+    // 4. Disable the platform.
     await db.run(
-      'UPDATE platform SET paused = 1 WHERE id = ?',
+      'UPDATE platform SET enabled = 0 WHERE id = ?',
       [platformId]
     );
 
     await syncPlatform(db, platformId);
+
+    // The event must be removed from Calendar.
+    assert.equal(calls.length, 3);
+    assert.equal(calls[2].action, 'remove');
+    assert.equal(calls[2].eventId, 'mock-event-1');
 
     // The event must be removed from Calendar.
     assert.equal(calls.length, 3);

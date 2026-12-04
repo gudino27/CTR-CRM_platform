@@ -150,6 +150,19 @@ test('TC-113: Save and validate role permission changes', async () => {
       true
     );
 
+// Managers have delete permission by default.
+assert.equal(
+  await can(db, manager, 'deletePosts'),
+  true
+);
+
+// Disable deletion before testing a risky grant.
+await savePermissions(db, {
+  manager: {
+    deletePosts: false,
+  },
+});
+
     // Risky permission grants must be identified.
     const risky = await riskyGrants(db, {
       manager: {
