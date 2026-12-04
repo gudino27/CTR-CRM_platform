@@ -3,10 +3,10 @@
 **Project:** Conversations to Remember (CTR) Social Scheduler  
 **Document Type:** Software Test Plan  
 **Prepared Date:** November 9, 2026  
-**Last Reviewed:** December 3, 2026  
+**Last Reviewed:** December 4, 2026  
 **Testing Environment:** Local Development and Test Environments  
 **Testing Framework:** Node.js Built-in Test Runner  
-**Document Status:** Final local automated regression completed; four manual passes reported; deployed verification and client acceptance remain open
+**Document Status:** Technical cases passed (automated or reported); client acceptance pending
 
 ---
 
@@ -68,7 +68,7 @@ The web application helps Conversations to Remember manage Facebook, Instagram a
 | Notifications | Failed/not-confirmed alerts and resolution |
 | Sign-in | Test account picker; production Google Workspace sign-in when configured |
 
-Earlier manual TC-091–105 were reported as passes. TC-102 (pause UI) is retained as historical evidence only. The client removed pause/resume and manual missed-post choices; current backend TC-118/119 now verify on/off and automatic reassignment. The current Calendar interface is monthly rather than the earlier Queue/Schedule design. TC-129–137 cover manual and deployed verification; four manual passes are tester-reported. Their seven automated counterparts do not replace production checks.
+Earlier manual TC-091–105 were reported as passes. TC-102 (pause UI) is retained as historical evidence only. The client removed pause/resume and manual missed-post choices; current backend TC-118/119 now verify on/off and automatic reassignment. The current Calendar interface is monthly rather than the earlier Queue/Schedule design. TC-129–137 cover manual and deployed verification; four manual passes and five teammate-reported technical passes are recorded. Their seven automated counterparts do not replace production checks.
 
 ### 3.3 External Integrations
 
@@ -81,7 +81,7 @@ Use designated test resources before production deployment.
 
 ### 3.4 Testing Limitations
 
-The final local suite does not establish actual Facebook/Instagram/LinkedIn publishing, live Google Workspace identity/2-step protection, actual Calendar and Drive access, real n8n callbacks, deployed test/production isolation, the deployed environment of the reported manual regression, production hosting, archive policy or formal client acceptance. These remain Partial, Blocked or Pending where appropriate.
+The final local suite does not establish actual Facebook/Instagram/LinkedIn publishing, live Google Workspace identity/2-step protection, actual Calendar and Drive access, real n8n callbacks, deployed test/production isolation, the deployed environment of the reported manual regression, production hosting, archive policy or formal client acceptance. These are distinct from the December 4 teammate-confirmed technical results; only TC-111 remains pending. Formal performance, accessibility, cross-browser and security audits are not implied.
 
 ## 4. Testing Strategy and Methodology
 
@@ -109,7 +109,7 @@ Repeat current browser workflows for creating posts, uploading media, adding to 
 8. Receive and process the status callback.
 9. Verify the final application and external-service status.
 
-The full external workflow remains open. Execute only with authorized test configuration.
+The full external workflow is recorded as a teammate-reported pass as of December 4. Execute only with authorized test configuration.
 
 ### 4.5 User Acceptance Testing
 
@@ -210,18 +210,18 @@ Detailed procedures and actual results are maintained in [Test_Cases.md](Test_Ca
 | Alternating Blue/Purple / holiday posts | TC-015–016, TC-021, TC-132/132A | Local projection passed; TC-132 manual pass reported |
 | Changing schedule days/types, keeping/moving posts | TC-022–023, TC-101 | Automated and prior manual passes |
 | LinkedIn alternating weeks | TC-116, TC-131/131A | Seeded cadence/rotation passed locally; TC-131 manual pass reported |
-| Team Member/Manager/Super Admin privileges | TC-104, TC-110, TC-112–115, TC-130/130A | Local defaults and API checks passed; TC-130 manual pass reported; production sign-in remains open |
-| Media restoration and Drive access | TC-103, TC-107, TC-126, TC-134 | Local tests passed; approved Drive access and restore-role checks outstanding |
+| Team Member/Manager/Super Admin privileges | TC-104, TC-110, TC-112–115, TC-130/130A | Local checks passed; TC-130 tester-reported pass; TC-110 and TC-129 teammate-reported passes |
+| Media restoration and Drive access | TC-103, TC-107, TC-126, TC-134 | Local checks passed; TC-107 and TC-134 teammate-reported passes |
 | Blackout and locked/pinned slots | TC-117, TC-120 | Automated passed |
 | Platform scheduling on/off; retired pause UI | TC-118–119, TC-102 (retired) | Current on/off and missed library behavior passed locally; old UI history retained |
-| Google Calendar sync | TC-046–052, TC-106, TC-124–125 | Automated mocks passed; actual Calendar check outstanding |
-| n8n callbacks and notifications | TC-059–068, TC-108–109, TC-121–123, TC-127–128, TC-133/133A | Local/mocked checks passed; actual workflow outstanding |
-| Workspace sign-in and two-step protection | TC-110, TC-129/129A | Mocked policy passed; real Workspace/2-step outstanding |
-| Archive and historical Calendar events | TC-135/135A | Local archive lifecycle passed; client policy and Calendar retention outstanding |
-| Test/production separation | TC-136/136A | Local routing/dry-run passed; deployed config outstanding |
+| Google Calendar sync | TC-046–052, TC-106, TC-124–125 | Automated mocks passed; TC-106 teammate-reported pass |
+| n8n callbacks and notifications | TC-059–068, TC-108–109, TC-121–123, TC-127–128, TC-133/133A | Local/mocked checks passed; TC-108, TC-109 and TC-133 teammate-reported passes |
+| Workspace sign-in and two-step protection | TC-110, TC-129/129A | Mocked policy passed; TC-110 and TC-129 teammate-reported passes |
+| Archive and historical Calendar events | TC-135/135A | Local archive lifecycle passed; TC-135 teammate-reported pass |
+| Test/production separation | TC-136/136A | Local routing/dry-run passed; TC-136 teammate-reported pass |
 | Client acceptance | TC-111 | Pending |
 
-Requirements without finalized decisions or available external access remain open. Additional acceptance tests may be added when the remaining decisions are confirmed.
+All documented technical cases are now passed (automated or reported); client acceptance remains pending. Additional acceptance tests may be added if the client requests changes.
 ## 9. Test Execution Procedure
 
 ### Step 1: Prepare the Environment
@@ -284,7 +284,7 @@ Relevant functionality is available in the local/test environment; dependencies 
 7. Complete regression testing and record evidence.
 8. Document client acceptance or accepted exceptions.
 
-The local automated suite criterion is met for the December 3 tested working tree; the remaining deployment and client acceptance criteria, and documentation of the manual environment, are still open.
+The local automated suite criterion is met for the December 3 tested working tree; technical cases have been reported passed as of December 4. Formal client acceptance remains open; retain the manual evidence/build details when available.
 
 ## 12. Testing Schedule
 
@@ -342,7 +342,7 @@ Coordinate changes to avoid conflicts in the shared repository.
 
 These artifacts support the Testing section of the final capstone report and verification evidence.
 
-## 16. Current Testing Status (December 3, 2026)
+## 16. Current Testing Status (December 4, 2026)
 
 ### 16.1 Recorded Automated Runs
 
@@ -365,38 +365,32 @@ The December 3 automated regression tests and evidence were committed in [`367a0
 
 ### 16.2 Manual Results and External Limitations
 
-The tester previously reported 15 frontend passes, including retired pause UI TC-102. November 16 browser observations confirmed fixed-date posting within the Scheduler, media preview and selected role restrictions; the Drive direct link requested access. The seven new A-cases passed locally. On December 3, 2026, Alice reported that TC-130, TC-131, TC-132 and TC-137 passed manual functional verification. These four results are recorded as tester-reported passes; the specific test environment/build and individual execution screenshots were not identified in the confirmation. The production/deployed scope of these cases is not independently established. No additional live integration or client acceptance passes are inferred.
+The tester previously reported 15 frontend passes, including retired pause UI TC-102. November 16 browser observations confirmed fixed-date posting within the Scheduler, media preview and selected role restrictions; the Drive direct link requested access. The seven new A-cases passed locally. On December 3, 2026, Alice reported that TC-130, TC-131, TC-132 and TC-137 passed manual functional verification. These four results are recorded as tester-reported passes; the specific test environment/build and individual execution screenshots were not identified in the confirmation. The production/deployed scope of these cases is not independently established. On December 4, 2026, Alice confirmed that Jaime had verified the ten previously open technical cases (TC-106–110, TC-129, TC-133–136) and that their expected results were met. These are recorded as teammate-reported passes, superseding the earlier partial, blocked and pending technical statuses. Individual execution logs, dates, build identifiers and external-service screenshots were not supplied with this confirmation. TC-111 (client acceptance) remains pending; product handoff and acceptance are scheduled for discussion on December 7, 2026.
 
 | Group | Pass | Partial | Blocked | Pending | Total |
 | --- | --- | --- | --- | --- | --- |
 | Current automated TC-001–090, TC-112–128, seven A-cases | 114 | 0 | 0 | 0 | 114 |
 | Historical/reported frontend TC-091–105 | 15 | 0 | 0 | 0 | 15 |
-| External/acceptance TC-106–111 | 0 | 3 | 2 | 1 | 6 |
-| Final-release TC-129–137 (manual / external) | 4 | 0 | 4 | 1 | 9 |
-| **Total** | 133 | 3 | 6 | 2 | 144 |
+| External/acceptance TC-106–111 | 5 | 0 | 0 | 1 | 6 |
+| Final-release TC-129–137 (manual / external) | 9 | 0 | 0 | 0 | 9 |
+| **Total** | 143 | 0 | 0 | 1 | 144 |
 
-The 114 automated passes are from the December 3 local regression, including a successful rerun after dependency remediation. The 15 earlier frontend passes are historical/tester-reported (including retired TC-102); four additional manual passes were reported on December 3. The 144-case inventory therefore includes 133 recorded or reported passes, 3 Partial, 6 Blocked and 2 Pending. Seven A-cases are separate automated checks. The aggregate is not a production acceptance pass rate; the environment/build of the four manual checks and external production verification remain unconfirmed.
+The December 3 local automated suite passed 114/114, including the rerun after dependency remediation. The inventory includes 15 historical manual passes (including retired TC-102), four manual passes reported by Alice on December 3, and ten technical passes confirmed by Alice on December 4 based on Jaime’s verification. Current total: 143 recorded or reported passes, 0 Partial, 0 Blocked, 1 Pending (TC-111), out of 144 cases. The automated pass rate is 100%; the aggregate 99.31% is not a production acceptance rate. The 14 newly reported manual/technical results are not independently documented with case-level execution evidence; seven A-cases remain separate automated checks.
 
-### 16.3 Remaining Verification Before Client Handoff
+### 16.3 Remaining Product Handoff and Client Acceptance
 
 | Outstanding item | Needed from | Tracking |
 | --- | --- | --- |
-| Confirm test Calendar identity, event details, two-way sync and OAuth refresh | Jaime | TC-106 |
-| Confirm Drive folder, approved sharing and Super Admin media restore | Jaime / client | TC-107, TC-134 |
-| Verify n8n execution, payload, posted/failed callback with secret, unconfirmed alerts and retries | Jaime / client n8n maintainer | TC-108, TC-109, TC-133 |
-| Configure client Workspace OAuth, authorized accounts and initial Super Admins; verify deployed SSO | Client with Jaime | TC-110, TC-129 |
-| Choose subdomain / reverse proxy and verify safe server configuration | Client with Jaime | TC-136, deployment handoff |
-| Confirm environment/build and retain evidence for the four reported manual passes; repeat in deployment if required | Project team with client access | TC-130, TC-131, TC-132, TC-137 |
-| Decide automatic versus manual archive and historical Google Calendar retention | Client | TC-135 |
-| Document final client approval or accepted limitations | Robert, Ilana and CTR stakeholders | TC-111 |
+| Transfer application, user manual and technical handoff guide; confirm operational ownership | Jaime / CTR | Product handoff |
+| Record client feedback and formal approval or accepted limitations at the December 7 meeting | Robert, Ilana and CTR stakeholders | TC-111 |
+| Retain available case-level evidence, environment and build details for reported technical results | Project team | Documentation |
 
-Record the manual test environment/build and case-level evidence when available. Rerun if code changes. Do not execute live social-media publishing without explicit client authorization.
 ### 16.4 Test and Production Separation
 
-`TEST_MODE=true` should direct Calendar synchronization to `TEST_CALENDAR_ID` and publishing to the test webhook destination. `DRY_RUN=true` should record dispatcher activity without a network send. TC-136A verifies local routing and dry-run behavior; these settings still need to be confirmed on the running server. Production Workspace credentials, authorized domain/user list and safe hosting must be configured by authorized staff. Secrets and tokens must not enter GitHub.
+`TEST_MODE=true` should direct Calendar synchronization to `TEST_CALENDAR_ID` and publishing to the test webhook destination. `DRY_RUN=true` should record dispatcher activity without a network send. TC-136A verifies local routing and dry-run behavior; deployed isolation is recorded as a teammate-reported pass (TC-136) as of December 4. Production Workspace credentials, authorized domain/user list and safe hosting must be configured by authorized staff. Secrets and tokens must not enter GitHub.
 
 ---
 
 ## 17. Conclusion
 
-The CTR Social Scheduler passed **114 of 114 local automated tests on December 3, 2026**. The earlier November 9 run passed 107 tests. The 114 automated passes are from the December 3 local regression, including a successful rerun after dependency remediation. The 15 earlier frontend passes are historical/tester-reported (including retired TC-102); four additional manual passes were reported on December 3. The 144-case inventory therefore includes 133 recorded or reported passes, 3 Partial, 6 Blocked and 2 Pending. Seven A-cases are separate automated checks. The aggregate is not a production acceptance pass rate; the environment/build of the four manual checks and external production verification remain unconfirmed.
+The CTR Social Scheduler passed **114 of 114 local automated tests on December 3, 2026**. The earlier November 9 run passed 107 tests. The December 3 local automated suite passed 114/114, including the rerun after dependency remediation. The inventory includes 15 historical manual passes (including retired TC-102), four manual passes reported by Alice on December 3, and ten technical passes confirmed by Alice on December 4 based on Jaime’s verification. Current total: 143 recorded or reported passes, 0 Partial, 0 Blocked, 1 Pending (TC-111), out of 144 cases. The automated pass rate is 100%; the aggregate 99.31% is not a production acceptance rate. The 14 newly reported manual/technical results are not independently documented with case-level execution evidence; seven A-cases remain separate automated checks.

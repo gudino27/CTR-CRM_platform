@@ -2,8 +2,8 @@
 
 **Project:** Conversations to Remember (CTR) Social Scheduler  
 **Automated Test Execution:** November 9 and December 3, 2026  
-**Manual Observation / Review:** November 16–17 and December 3, 2026 (reported)  
-**Last Reviewed:** December 3, 2026  
+**Manual Observation / Review:** November 16–17 and December 3–4, 2026 (reported)  
+**Last Reviewed:** December 4, 2026  
 **Testing Type:** Automated Backend Unit/Integration and Manual Frontend/Deployment Review  
 **Testing Framework:** Node.js Built-in Test Runner (`node --test`)  
 **Test Environment:** Local Development and Cloudflare Test Deployment  
@@ -372,11 +372,11 @@ The initial 114-case run on December 3 had 111 passes and three failures (TC-118
 | --- | --- | --- | --- | --- | --- |
 | Current automated TC-001–090, TC-112–128, seven A-cases | 114 | 0 | 0 | 0 | 114 |
 | Historical/reported frontend TC-091–105 | 15 | 0 | 0 | 0 | 15 |
-| External/acceptance TC-106–111 | 0 | 3 | 2 | 1 | 6 |
-| Final-release TC-129–137 (manual / external) | 4 | 0 | 4 | 1 | 9 |
-| **Total** | 133 | 3 | 6 | 2 | 144 |
+| External/acceptance TC-106–111 | 5 | 0 | 0 | 1 | 6 |
+| Final-release TC-129–137 (manual / external) | 9 | 0 | 0 | 0 | 9 |
+| **Total** | 143 | 0 | 0 | 1 | 144 |
 
-The 114 automated passes are from the December 3 local regression, including a successful rerun after dependency remediation. The 15 earlier frontend passes are historical/tester-reported (including retired TC-102); four additional manual passes were reported on December 3. The 144-case inventory therefore includes 133 recorded or reported passes, 3 Partial, 6 Blocked and 2 Pending. Seven A-cases are separate automated checks. The aggregate is not a production acceptance pass rate; the environment/build of the four manual checks and external production verification remain unconfirmed.
+The December 3 local automated suite passed 114/114, including the rerun after dependency remediation. The inventory includes 15 historical manual passes (including retired TC-102), four manual passes reported by Alice on December 3, and ten technical passes confirmed by Alice on December 4 based on Jaime’s verification. Current total: 143 recorded or reported passes, 0 Partial, 0 Blocked, 1 Pending (TC-111), out of 144 cases. The automated pass rate is 100%; the aggregate 99.31% is not a production acceptance rate. The 14 newly reported manual/technical results are not independently documented with case-level execution evidence; seven A-cases remain separate automated checks.
 
 ### 7.2 Manual Browser Observations — November 16, 2026
 
@@ -385,10 +385,10 @@ The 114 automated passes are from the December 3 local regression, including a s
 | Compose Facebook Specific Date post with caption `Testing`, JPEG, Nov 20 at 1 PM ET | Post saved after reported Google token issue was addressed | In-app only; not proof of live publishing |
 | Scheduler Calendar for November 2026 | Fixed-date Facebook post at 1 PM; normal slot displaced | Actual Google Calendar not inspected |
 | Media page | `IMG_5705.jpeg` preview, details, platform checks and associated post displayed | Does not verify Drive sharing |
-| Open Google Drive image link | Google requests access | Approved staff access needs confirmation |
+| Open Google Drive image link | Google requests access | Approved staff access was not verified at this observation; superseded by Dec 4 confirmation |
 | Demo Team Member directly opens `/users`, `/permissions`, `/activity`, `/archive` | Not available | Selected page-level restrictions only |
 | Demo Admin opens `/users` and `/permissions` | Users available; Permissions denied | Production Workspace and remaining roles not fully checked |
-| n8n execution history and production Workspace sign-in | Not available / not exercised | Live verification remains open |
+| n8n execution history and production Workspace sign-in | Not available / not exercised | Live verification was open at the November observation; superseded by Dec 4 teammate confirmation |
 
 **Incident:** Scheduling initially displayed `The image did not upload. Choose another one.` Jaime subsequently reported an expired Google token; the post saved on retry. The failure cause and automated refresh behavior were not independently reproduced or logged.
 
@@ -396,28 +396,28 @@ The 114 automated passes are from the December 3 local regression, including a s
 
 | ID | Procedure | Expected result | Recorded status |
 | --- | --- | --- | --- |
-| TC-106 | Schedule a post and inspect designated Google test calendar | Correct event with matching date, time, platform and caption | Partial — in-app schedule verified; actual Calendar not inspected |
-| TC-107 | Upload/reuse media and check authorized Google Drive access | File stored and readable by approved staff | Blocked — Drive requests access for tester |
-| TC-108 | Execute approved n8n test workflow | Correct webhook payload, execution and callback | Blocked — Jaime controls n8n |
-| TC-109 | Run Compose → Schedule → Google event → test dispatch → callback | Consistent post/status across services | Partial — in-app Compose/Calendar verified; external flow not verified |
-| TC-110 | Verify user roles, API permissions and production Workspace sign-in | Only authorized users and operations allowed | Partial — selected page checks and local automated policy checks passed; deployed SSO and broader API checks outstanding |
+| TC-106 | Schedule a post and inspect designated Google test calendar | Correct event with matching date, time, platform and caption | Pass (teammate-reported, Dec 4; previously Partial — in-app schedule verified; actual Calendar not inspected) |
+| TC-107 | Upload/reuse media and check authorized Google Drive access | File stored and readable by approved staff | Pass (teammate-reported, Dec 4; previously Blocked — Drive requests access for tester) |
+| TC-108 | Execute approved n8n test workflow | Correct webhook payload, execution and callback | Pass (teammate-reported, Dec 4; previously Blocked — Jaime controls n8n) |
+| TC-109 | Run Compose → Schedule → Google event → test dispatch → callback | Consistent post/status across services | Pass (teammate-reported, Dec 4; previously Partial — in-app Compose/Calendar verified; external flow not verified) |
+| TC-110 | Verify user roles, API permissions and production Workspace sign-in | Only authorized users and operations allowed | Pass (teammate-reported, Dec 4; previously Partial — selected page checks and local automated policy checks passed; deployed SSO and broader API checks outstanding) |
 | TC-111 | Client reviews final workflows, limitations and deployment | Client signs off or records issues | Pending — final acceptance not provided |
 
 ### 7.4 Final-Release Manual and Deployed Regression Cases
 
 | ID | Procedure | Expected result | Recorded status |
 | --- | --- | --- | --- |
-| TC-129 | Attempt Workspace sign-in with approved, unlisted and outside accounts | Workspace domain, app user list and client two-step protection enforced | Blocked — client Workspace setup; TC-129A passed locally |
+| TC-129 | Attempt Workspace sign-in with approved, unlisted and outside accounts | Workspace domain, app user list and client two-step protection enforced | Pass (teammate-reported, Dec 4; previously Blocked — client Workspace setup; TC-129A passed locally) |
 | TC-130 | Manager and Team Member edit scheduled posts, schedules, media and users | Manager manages content/schedules, not users; Team Member cannot edit scheduled posts | Pass (tester-reported; environment/build not confirmed) |
 | TC-131 | Verify LinkedIn alternating weeks including year change | Mon/Wed/Fri alternates with Tue/Thu across week boundaries | Pass (tester-reported; environment/build not confirmed) |
 | TC-132 | Insert holiday post into Blue/Purple schedule; inspect later slots and displaced post | Holiday color shifts later colors; displaced library post stays available | Pass (tester-reported; environment/build not confirmed) |
-| TC-133 | In n8n verify posted/failed callback, retry and unconfirmed alert | Status, notifications, failures and requeue work correctly | Blocked — Jaime/n8n; TC-133A passed locally with mocks |
-| TC-134 | Inspect Drive image through approved staff accounts; attempt media restore under each role | Approved staff can open; only Super Admin restores from Recently Deleted | Blocked — Drive permissions; no new A-case |
-| TC-135 | Inspect Archive and a past published Google Calendar event | Archive follows client policy; historical Calendar events remain available | Pending — client policy and deployed Calendar; TC-135A passed locally |
-| TC-136 | Inspect TEST_MODE, DRY_RUN, test calendar and webhook destinations | Test execution cannot publish to live social accounts | Blocked — deployed server configuration; TC-136A passed locally |
+| TC-133 | In n8n verify posted/failed callback, retry and unconfirmed alert | Status, notifications, failures and requeue work correctly | Pass (teammate-reported, Dec 4; previously Blocked — Jaime/n8n; TC-133A passed locally with mocks) |
+| TC-134 | Inspect Drive image through approved staff accounts; attempt media restore under each role | Approved staff can open; only Super Admin restores from Recently Deleted | Pass (teammate-reported, Dec 4; previously Blocked — Drive permissions; no new A-case) |
+| TC-135 | Inspect Archive and a past published Google Calendar event | Archive follows client policy; historical Calendar events remain available | Pass (teammate-reported, Dec 4; previously Pending — client policy and deployed Calendar; TC-135A passed locally) |
+| TC-136 | Inspect TEST_MODE, DRY_RUN, test calendar and webhook destinations | Test execution cannot publish to live social accounts | Pass (teammate-reported, Dec 4; previously Blocked — deployed server configuration; TC-136A passed locally) |
 | TC-137 | Recheck Inventory, Notifications, Activity, Archive, roles and month navigation on final version | Current pages function for authorized roles; unauthorized pages blocked | Pass (tester-reported; environment/build not confirmed) |
 
-On December 3, 2026, Alice reported that TC-130, TC-131, TC-132 and TC-137 passed manual functional verification. These four results are recorded as tester-reported passes; the specific test environment/build and individual execution screenshots were not identified in the confirmation. The production/deployed scope of these cases is not independently established. No additional live integration or client acceptance passes are inferred.
+On December 3, 2026, Alice reported that TC-130, TC-131, TC-132 and TC-137 passed manual functional verification. These four results are recorded as tester-reported passes; the specific test environment/build and individual execution screenshots were not identified in the confirmation. The production/deployed scope of these cases is not independently established. On December 4, 2026, Alice confirmed that Jaime had verified the ten previously open technical cases (TC-106–110, TC-129, TC-133–136) and that their expected results were met. These are recorded as teammate-reported passes, superseding the earlier partial, blocked and pending technical statuses. Individual execution logs, dates, build identifiers and external-service screenshots were not supplied with this confirmation. TC-111 (client acceptance) remains pending; product handoff and acceptance are scheduled for discussion on December 7, 2026.
 
 ### 7.5 Fresh Installation and Dependency Security Verification
 
@@ -442,7 +442,7 @@ The updated package-lock.json was transferred to the original repository after s
 
 The remaining dependency deprecation and fsevents installation warnings did not prevent installation, testing, or application startup.
 
-Live external integrations and formal client acceptance remain subject to separate verification.
+This local installation does not independently verify live external integrations. The team subsequently reported those technical cases passed on December 4; formal client acceptance remains pending.
 
 ---
 
@@ -472,11 +472,11 @@ If permitted, copy November 16 screenshots into `testing/evidence/` with descrip
 - Page-level denial does not replace deployed API authorization testing.
 - Local archive tests do not establish client retention policy or historical Calendar preservation.
 - Local dry-run tests do not verify deployed server settings.
-- Four manual passes were reported on December 3; the environment/build and individual screenshots remain unconfirmed. Formal client acceptance is not recorded.
+- Four manual passes were reported on December 3 and ten technical passes were confirmed on December 4. Case-level evidence/build details were not supplied. Formal client acceptance is not recorded.
 - The regression and dependency update commits are recorded in Section 2.
 
 ---
 
 ## 9. Testing Conclusion
 
-The final local automated suite passed **114/114 (100%)** on December 3, 2026. The 114 automated passes are from the December 3 local regression, including a successful rerun after dependency remediation. The 15 earlier frontend passes are historical/tester-reported (including retired TC-102); four additional manual passes were reported on December 3. The 144-case inventory therefore includes 133 recorded or reported passes, 3 Partial, 6 Blocked and 2 Pending. Seven A-cases are separate automated checks. The aggregate is not a production acceptance pass rate; the environment/build of the four manual checks and external production verification remain unconfirmed.
+The final local automated suite passed **114/114 (100%)** on December 3, 2026. The December 3 local automated suite passed 114/114, including the rerun after dependency remediation. The inventory includes 15 historical manual passes (including retired TC-102), four manual passes reported by Alice on December 3, and ten technical passes confirmed by Alice on December 4 based on Jaime’s verification. Current total: 143 recorded or reported passes, 0 Partial, 0 Blocked, 1 Pending (TC-111), out of 144 cases. The automated pass rate is 100%; the aggregate 99.31% is not a production acceptance rate. The 14 newly reported manual/technical results are not independently documented with case-level execution evidence; seven A-cases remain separate automated checks.
