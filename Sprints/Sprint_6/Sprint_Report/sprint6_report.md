@@ -2,7 +2,7 @@
 
 **Project:** Conversations to Remember (CTR) Social Scheduler  
 **Team:** Alice Hui and Jaime Gudino  
-**Reporting status:** Draft for final submission; implementation and local testing evidence reviewed through December 3, 2026.
+**Reporting status:** Draft for final submission; implementation, local testing evidence and tester-reported manual results reviewed through December 3, 2026.
 
 ## YouTube link of Sprint 6 Video (Make this video unlisted)
 
@@ -22,17 +22,21 @@
 
 ## Work Summary (Developer Facing)
 
-During Sprint 6, Jaime developed the backend, scheduling and integration changes and associated application updates, while Alice focused on verification, regression testing, and testing documentation. The team implemented the remaining client-requested workflows using the existing React and Node.js architecture, added SQLite and MariaDB migration support, and separated authorization, calendar synchronization, dispatch, and archival logic into service modules. The initial December 3 regression run produced 111 passes and three failures because existing tests still referenced the discontinued pause/resume behavior. Alice updated TC-113 for current Manager permissions and revised TC-118, TC-119, and TC-124 to reflect platform enable/disable behavior. Seven additional automated regression tests covered simulated Workspace authorization, role permissions, LinkedIn scheduling across year boundaries, holiday color rotation, unconfirmed post notifications, archive behavior, and test dispatch isolation. After correcting the Node.js runtime to v24.23.0 and updating the tests, the full local suite passed 114 of 114 tests with no failures, cancellations, skips, or TODOs. The test plan, cases, log, and evidence were committed and pushed to GitHub. The main remaining barrier is verification in the client's actual external-service and deployment environment; passing local and mocked tests does not establish production readiness or client acceptance.
+During Sprint 6, Jaime developed the backend, scheduling and integration changes and associated application updates, while Alice focused on verification, regression testing, and testing documentation. The team implemented the remaining client-requested workflows using the existing React and Node.js architecture, added SQLite and MariaDB migration support, and separated authorization, calendar synchronization, dispatch, and archival logic into service modules. The initial December 3 regression run produced 111 passes and three failures because existing tests still referenced the discontinued pause/resume behavior. Alice updated TC-113 for current Manager permissions and revised TC-118, TC-119, and TC-124 to reflect platform enable/disable behavior. Seven additional automated regression tests covered simulated Workspace authorization, role permissions, LinkedIn scheduling across year boundaries, holiday color rotation, unconfirmed post notifications, archive behavior, and test dispatch isolation. After correcting the Node.js runtime to v24.23.0 and updating the tests, the full local suite passed 114 of 114 tests with no failures, cancellations, skips, or TODOs. The test plan, cases, log, and evidence were committed and pushed to GitHub. Fresh checkout installation, frontend build, local application startup and frontend checks succeeded. npm audit fix updated ten packages, reducing reported vulnerabilities from five to zero; all 114 tests passed again. On December 3, 2026, Alice reported that TC-130, TC-131, TC-132 and TC-137 passed manual functional verification. These four results are recorded as tester-reported passes; the specific test environment/build and individual execution screenshots were not identified in the confirmation. The production/deployed scope of these cases is not independently established. No additional live integration or client acceptance passes are inferred. The main remaining verification limitation is the client's actual external-service and deployment environment; passing local and mocked tests does not establish production readiness or client acceptance.
+
+**Testing inventory:** 144 cases; 114 automated passes, 15 historical manual passes, four additional tester-reported manual passes (133 total), 3 Partial, 6 Blocked and 2 Pending. The automated pass rate is 100%; this is not a production acceptance rate.
+
+Jaime reported on December 3 that the remaining project work was client submission and handoff documentation, subject to client feedback. Formal acceptance and individual external test results have not yet been confirmed.
 
 ## Unfinished Work
 
 - Verify the designated Google test calendar and approved Google Drive access using authorized accounts, including token handling and media restoration.
 - Verify the real n8n test workflow, publishing status callbacks, unconfirmed notifications, retries, and test/production isolation.
 - Verify production Google Workspace sign-in, two-step protection, and role restrictions in the deployed environment.
-- Complete the remaining deployed frontend regression scenarios, including Inventory, Notifications, Activity, Archive, Calendar navigation, and scheduling behavior.
+- Record the environment/build and case-level evidence for the four tester-reported manual passes; repeat in the deployed environment if required.
 - Confirm the client-approved archive policy and retention of historical Google Calendar events.
 - Confirm the final hosting configuration, live deployment, formal client delivery, user training, and acceptance. These were not verified in the evidence reviewed for this report.
-- Finalize the README, technical documentation, user manual, presentation, and unlisted demonstration video as part of the final submission and handoff.
+- README updated and fresh installation verified; complete technical handoff documentation, user manual, presentation, and unlisted demonstration video.
 
 Because this is the final academic sprint, any unresolved deployment and acceptance items should be recorded in the handoff backlog with an owner, rather than assigned to a nonexistent subsequent course sprint. Issue status, acceptance checklists, and ownership must be confirmed by the team.
 
@@ -44,17 +48,14 @@ Because this is the final academic sprint, any unresolved deployment and accepta
 - Library and Archive thumbnail corrections — [November 20 bug fix](https://github.com/gudino27/CTR-CRM_platform/commit/9112daec92950aa66f75d6bb111cfa90a2a75ed5).
 - Final automated regression testing and testing documentation — [December 3 local-date regression commit](https://github.com/gudino27/CTR-CRM_platform/commit/367a0a2ace33342bc3c6d9e3bd3ddffe5bf2ef49).
 
+- Fresh installation, dependency remediation and README updates — [December 3 verification commit](https://github.com/gudino27/CTR-CRM_platform/commit/2598d50806520f3f2cd51b88ab2592ed02e0dfb6).
+- Manual regression results reported for TC-130, TC-131, TC-132 and TC-137 (see Test Log; environment/build not confirmed).
+
 ## Incomplete Issues/User Stories
 
 Sprint 6 issue URLs were not located during repository review. The following unresolved items are tracked in the [Test Log](https://github.com/gudino27/CTR-CRM_platform/blob/main/testing/Test_Log.md); add corresponding issue URLs once confirmed or created by the team.
 
 | Outstanding work | Tracking | Reason |
-|---|---|---|
-| Live Google Calendar verification | TC-106, TC-109 | The designated external test calendar and full workflow have not been independently verified. |
-| Google Drive access and restoration | TC-107, TC-134 | The tester lacked the required Drive access. |
-| n8n publishing and callbacks | TC-108, TC-109, TC-133, TC-136 | The approved external workflow and server configuration require access and verification. |
-| Deployed Workspace sign-in and role checks | TC-110, TC-129, TC-130 | Production accounts and deployed authorization checks remain outstanding. |
-| Final scheduling and UI regression | TC-131, TC-132, TC-137 | Local automated coverage exists for selected behaviors, but deployed checks remain unrecorded. |
 | Archive policy and historical events | TC-135 | Client policy and actual historical Calendar retention need confirmation. |
 | Final deployment, training, and acceptance | TC-111; handoff | Formal client delivery and acceptance evidence was not available during review. |
 
@@ -103,7 +104,7 @@ Here's what went well:
 - The existing modular architecture supported the addition of authentication, notifications, archival, and scheduling functionality.
 - Automated testing identified outdated expectations after the pause/resume feature changed, allowing the tests to be corrected without weakening the current scheduling checks.
 - The final local automated suite increased from 107 to 114 tests, with a 100% pass rate.
-- Testing evidence and documentation were organized in the repository, separating verified internal results from historical frontend results and open external checks.
+- Testing evidence and documentation were organized in the repository, separating verified automated results from historical and newly reported manual results and open external checks.
 
 Here's what we'd like to improve:
 
@@ -117,7 +118,7 @@ Here are changes we plan to implement in the next sprint:
 This is the final academic sprint. The following are proposed final-submission and client-handoff actions, not a planned additional course sprint:
 
 - Complete the remaining deployed and external verification with authorized test accounts.
-- Finish technical and user documentation and verify installation instructions.
+- Finish technical handoff and user documentation; installation instructions have been locally verified.
 - Confirm deployment, client training, and formal acceptance, or document explicitly accepted limitations.
 - Complete the presentation, demonstration recording, and final submission.
 

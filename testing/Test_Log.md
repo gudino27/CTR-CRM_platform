@@ -2,18 +2,18 @@
 
 **Project:** Conversations to Remember (CTR) Social Scheduler  
 **Automated Test Execution:** November 9 and December 3, 2026  
-**Manual Observation / Review:** November 16–17, 2026  
+**Manual Observation / Review:** November 16–17 and December 3, 2026 (reported)  
 **Last Reviewed:** December 3, 2026  
 **Testing Type:** Automated Backend Unit/Integration and Manual Frontend/Deployment Review  
 **Testing Framework:** Node.js Built-in Test Runner (`node --test`)  
 **Test Environment:** Local Development and Cloudflare Test Deployment  
-**Test Status:** Final local automated regression passed; live integration / client verification open
+**Test Status:** Final local automated regression passed; four manual passes reported; live integration / client verification open
 
 ---
 
 ## 1. Testing Overview
 
-This log records the historical November 9 backend test run, November 16–17 manual observations and the final December 3 automated regression run. Tests verify scheduling, date/time calculations, image validation, Google Calendar event construction, authentication, webhook payloads, database operations, post management APIs, permissions, notifications and archive behavior. Isolated databases and mock services were used to avoid altering client production data. Live external and client acceptance verification is tracked separately.
+This log records the historical November 9 backend test run, November 16–17 manual observations, the final December 3 automated regression run and four December 3 tester-reported manual passes. Tests verify scheduling, date/time calculations, image validation, Google Calendar event construction, authentication, webhook payloads, database operations, post management APIs, permissions, notifications and archive behavior. Isolated databases and mock services were used to avoid altering client production data. Live external and client acceptance verification is tracked separately.
 
 ## 2. Testing Environment
 
@@ -37,7 +37,7 @@ cd scheduler
 npm test
 ```
 
-Repository baseline reviewed: [`9112dae`](https://github.com/gudino27/CTR-CRM_platform/commit/9112daec92950aa66f75d6bb111cfa90a2a75ed5) (Nov 20). The Dec 3 run includes local test-file edits not yet committed; the exact final commit SHA is not yet recorded. Rerun if the application changes or before claiming results for a different commit.
+The December 3 automated regression tests and evidence were committed in [`367a0a2`](https://github.com/gudino27/CTR-CRM_platform/commit/367a0a2ace33342bc3c6d9e3bd3ddffe5bf2ef49). The dependency lockfile and fresh-installation verification were committed in [`2598d50`](https://github.com/gudino27/CTR-CRM_platform/commit/2598d50806520f3f2cd51b88ab2592ed02e0dfb6). All 114 tests also passed after the dependency update. Rerun after code or dependency changes.
 
 ## 3. Overall Test Results
 
@@ -373,10 +373,10 @@ The initial 114-case run on December 3 had 111 passes and three failures (TC-118
 | Current automated TC-001–090, TC-112–128, seven A-cases | 114 | 0 | 0 | 0 | 114 |
 | Historical/reported frontend TC-091–105 | 15 | 0 | 0 | 0 | 15 |
 | External/acceptance TC-106–111 | 0 | 3 | 2 | 1 | 6 |
-| Deployed final-release TC-129–137 | 0 | 0 | 4 | 5 | 9 |
-| **Total** | 129 | 3 | 6 | 6 | 144 |
+| Final-release TC-129–137 (manual / external) | 4 | 0 | 4 | 1 | 9 |
+| **Total** | 133 | 3 | 6 | 2 | 144 |
 
-The 114 automated passes are from the December 3 local working-tree run. The 15 frontend passes are historical/tester-reported; TC-102 is a retired UI feature. The 15 external/deployed cases remain 3 Partial, 6 Blocked and 6 Pending. Seven A-cases are separate executable checks and do not convert their parent deployed cases to Pass. The aggregate 129 recorded passes must not be presented as a production acceptance pass rate.
+The 114 automated passes are from the December 3 local regression, including a successful rerun after dependency remediation. The 15 earlier frontend passes are historical/tester-reported (including retired TC-102); four additional manual passes were reported on December 3. The 144-case inventory therefore includes 133 recorded or reported passes, 3 Partial, 6 Blocked and 2 Pending. Seven A-cases are separate automated checks. The aggregate is not a production acceptance pass rate; the environment/build of the four manual checks and external production verification remain unconfirmed.
 
 ### 7.2 Manual Browser Observations — November 16, 2026
 
@@ -403,19 +403,21 @@ The 114 automated passes are from the December 3 local working-tree run. The 15 
 | TC-110 | Verify user roles, API permissions and production Workspace sign-in | Only authorized users and operations allowed | Partial — selected page checks and local automated policy checks passed; deployed SSO and broader API checks outstanding |
 | TC-111 | Client reviews final workflows, limitations and deployment | Client signs off or records issues | Pending — final acceptance not provided |
 
-### 7.4 Deployed Regression Cases
+### 7.4 Final-Release Manual and Deployed Regression Cases
 
 | ID | Procedure | Expected result | Recorded status |
 | --- | --- | --- | --- |
 | TC-129 | Attempt Workspace sign-in with approved, unlisted and outside accounts | Workspace domain, app user list and client two-step protection enforced | Blocked — client Workspace setup; TC-129A passed locally |
-| TC-130 | Manager and Team Member edit scheduled posts, schedules, media and users | Manager manages content/schedules, not users; Team Member cannot edit scheduled posts | Pending — current deployed UI/API; TC-130A passed locally |
-| TC-131 | Verify LinkedIn alternating weeks including year change | Mon/Wed/Fri alternates with Tue/Thu across week boundaries | Pending — deployed configuration; TC-131A passed locally |
-| TC-132 | Insert holiday post into Blue/Purple schedule; inspect later slots and displaced post | Holiday color shifts later colors; displaced library post stays available | Pending — deployed workflow; TC-132A passed locally for color projection |
+| TC-130 | Manager and Team Member edit scheduled posts, schedules, media and users | Manager manages content/schedules, not users; Team Member cannot edit scheduled posts | Pass (tester-reported; environment/build not confirmed) |
+| TC-131 | Verify LinkedIn alternating weeks including year change | Mon/Wed/Fri alternates with Tue/Thu across week boundaries | Pass (tester-reported; environment/build not confirmed) |
+| TC-132 | Insert holiday post into Blue/Purple schedule; inspect later slots and displaced post | Holiday color shifts later colors; displaced library post stays available | Pass (tester-reported; environment/build not confirmed) |
 | TC-133 | In n8n verify posted/failed callback, retry and unconfirmed alert | Status, notifications, failures and requeue work correctly | Blocked — Jaime/n8n; TC-133A passed locally with mocks |
 | TC-134 | Inspect Drive image through approved staff accounts; attempt media restore under each role | Approved staff can open; only Super Admin restores from Recently Deleted | Blocked — Drive permissions; no new A-case |
 | TC-135 | Inspect Archive and a past published Google Calendar event | Archive follows client policy; historical Calendar events remain available | Pending — client policy and deployed Calendar; TC-135A passed locally |
 | TC-136 | Inspect TEST_MODE, DRY_RUN, test calendar and webhook destinations | Test execution cannot publish to live social accounts | Blocked — deployed server configuration; TC-136A passed locally |
-| TC-137 | Recheck Inventory, Notifications, Activity, Archive, roles and month navigation on final version | Current pages function for authorized roles; unauthorized pages blocked | Pending — full deployed frontend regression; no new A-case |
+| TC-137 | Recheck Inventory, Notifications, Activity, Archive, roles and month navigation on final version | Current pages function for authorized roles; unauthorized pages blocked | Pass (tester-reported; environment/build not confirmed) |
+
+On December 3, 2026, Alice reported that TC-130, TC-131, TC-132 and TC-137 passed manual functional verification. These four results are recorded as tester-reported passes; the specific test environment/build and individual execution screenshots were not identified in the confirmation. The production/deployed scope of these cases is not independently established. No additional live integration or client acceptance passes are inferred.
 
 ### 7.5 Fresh Installation and Dependency Security Verification
 
@@ -470,11 +472,11 @@ If permitted, copy November 16 screenshots into `testing/evidence/` with descrip
 - Page-level denial does not replace deployed API authorization testing.
 - Local archive tests do not establish client retention policy or historical Calendar preservation.
 - Local dry-run tests do not verify deployed server settings.
-- No fresh deployed manual test run or formal client acceptance is recorded on December 3.
-- The final local commit SHA remains to be recorded after the tester commits.
+- Four manual passes were reported on December 3; the environment/build and individual screenshots remain unconfirmed. Formal client acceptance is not recorded.
+- The regression and dependency update commits are recorded in Section 2.
 
 ---
 
 ## 9. Testing Conclusion
 
-The final local automated suite passed **114/114 (100%)** on December 3, 2026. The 15 prior reported frontend passes, including retired TC-102, remain historical. The 144-case inventory consists of 129 recorded Pass outcomes, 3 Partial, 6 Blocked and 6 Pending. Live integrations, final deployment, current manual regression and formal client acceptance remain open.
+The final local automated suite passed **114/114 (100%)** on December 3, 2026. The 114 automated passes are from the December 3 local regression, including a successful rerun after dependency remediation. The 15 earlier frontend passes are historical/tester-reported (including retired TC-102); four additional manual passes were reported on December 3. The 144-case inventory therefore includes 133 recorded or reported passes, 3 Partial, 6 Blocked and 2 Pending. Seven A-cases are separate automated checks. The aggregate is not a production acceptance pass rate; the environment/build of the four manual checks and external production verification remain unconfirmed.

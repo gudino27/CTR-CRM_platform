@@ -6,7 +6,7 @@
 **Last Reviewed:** December 3, 2026  
 **Testing Framework:** Node.js Built-in Test Runner  
 **Testing Environment:** Local Development and Test Environments  
-**Document Status:** Final automated regression completed; external verification and client acceptance remain open
+**Document Status:** Final automated regression completed; four manual passes reported; external verification and client acceptance remain open
 
 ---
 
@@ -340,21 +340,23 @@ Record date, Git commit/build, role, steps, expected and actual results, status,
 
 **Group:** 3 Partial, 2 Blocked, 1 Pending.
 
-### 5.1 Additional Final-Release Regression Cases (Deployed / Manual)
+### 5.1 Additional Final-Release Regression Cases (Manual / Deployed)
 
 | ID | Procedure | Expected Result | Current recorded status |
 | --- | --- | --- | --- |
 | TC-129 | Attempt Workspace sign-in with approved, unlisted and outside accounts | Workspace domain, app user list and client two-step protection enforced | Blocked — client Workspace setup; TC-129A passed locally |
-| TC-130 | Manager and Team Member edit scheduled posts, schedules, media and users | Manager manages content/schedules, not users; Team Member cannot edit scheduled posts | Pending — current deployed UI/API; TC-130A passed locally |
-| TC-131 | Verify LinkedIn alternating weeks including year change | Mon/Wed/Fri alternates with Tue/Thu across week boundaries | Pending — deployed configuration; TC-131A passed locally |
-| TC-132 | Insert holiday post into Blue/Purple schedule; inspect later slots and displaced post | Holiday color shifts later colors; displaced library post stays available | Pending — deployed workflow; TC-132A passed locally for color projection |
+| TC-130 | Manager and Team Member edit scheduled posts, schedules, media and users | Manager manages content/schedules, not users; Team Member cannot edit scheduled posts | Pass (tester-reported; environment/build not confirmed) |
+| TC-131 | Verify LinkedIn alternating weeks including year change | Mon/Wed/Fri alternates with Tue/Thu across week boundaries | Pass (tester-reported; environment/build not confirmed) |
+| TC-132 | Insert holiday post into Blue/Purple schedule; inspect later slots and displaced post | Holiday color shifts later colors; displaced library post stays available | Pass (tester-reported; environment/build not confirmed) |
 | TC-133 | In n8n verify posted/failed callback, retry and unconfirmed alert | Status, notifications, failures and requeue work correctly | Blocked — Jaime/n8n; TC-133A passed locally with mocks |
 | TC-134 | Inspect Drive image through approved staff accounts; attempt media restore under each role | Approved staff can open; only Super Admin restores from Recently Deleted | Blocked — Drive permissions; no new A-case |
 | TC-135 | Inspect Archive and a past published Google Calendar event | Archive follows client policy; historical Calendar events remain available | Pending — client policy and deployed Calendar; TC-135A passed locally |
 | TC-136 | Inspect TEST_MODE, DRY_RUN, test calendar and webhook destinations | Test execution cannot publish to live social accounts | Blocked — deployed server configuration; TC-136A passed locally |
-| TC-137 | Recheck Inventory, Notifications, Activity, Archive, roles and month navigation on final version | Current pages function for authorized roles; unauthorized pages blocked | Pending — full deployed frontend regression; no new A-case |
+| TC-137 | Recheck Inventory, Notifications, Activity, Archive, roles and month navigation on final version | Current pages function for authorized roles; unauthorized pages blocked | Pass (tester-reported; environment/build not confirmed) |
 
 The corresponding automated A-cases in Section 3.5 do not establish deployed or external acceptance.
+
+On December 3, 2026, Alice reported that TC-130, TC-131, TC-132 and TC-137 passed manual functional verification. These four results are recorded as tester-reported passes; the specific test environment/build and individual execution screenshots were not identified in the confirmation. The production/deployed scope of these cases is not independently established. No additional live integration or client acceptance passes are inferred.
 
 ---
 
@@ -362,12 +364,12 @@ The corresponding automated A-cases in Section 3.5 do not establish deployed or 
 
 | Requirement | Tests | Verification |
 | --- | --- | --- |
-| Required caption/image; optional alt text; hashtags in caption | TC-092–095, TC-137 | Earlier frontend passed; current workflow retest pending |
-| Typed Library / Specific Date and slot displacement | TC-019–023, TC-093, TC-098, TC-132/132A | Local tests and Nov 16 in-app check; deployed holiday workflow pending |
-| Alternating Blue/Purple / holiday posts | TC-015–016, TC-021, TC-132/132A | Local projection passed; deployed workflow pending |
+| Required caption/image; optional alt text; hashtags in caption | TC-092–095, TC-137 | Earlier frontend passes; TC-137 manual regression reported passed |
+| Typed Library / Specific Date and slot displacement | TC-019–023, TC-093, TC-098, TC-132/132A | Local tests and Nov 16 in-app check; TC-132 manual pass reported |
+| Alternating Blue/Purple / holiday posts | TC-015–016, TC-021, TC-132/132A | Local projection passed; TC-132 manual pass reported |
 | Changing schedule days/types, keeping/moving posts | TC-022–023, TC-101 | Automated and prior manual passes |
-| LinkedIn alternating weeks | TC-116, TC-131/131A | Seeded cadence/rotation passed locally; deployed settings pending |
-| Team Member/Manager/Super Admin privileges | TC-104, TC-110, TC-112–115, TC-130/130A | Local defaults and API checks passed; deployed verification pending |
+| LinkedIn alternating weeks | TC-116, TC-131/131A | Seeded cadence/rotation passed locally; TC-131 manual pass reported |
+| Team Member/Manager/Super Admin privileges | TC-104, TC-110, TC-112–115, TC-130/130A | Local defaults and API checks passed; TC-130 manual pass reported; production sign-in remains open |
 | Media restoration and Drive access | TC-103, TC-107, TC-126, TC-134 | Local tests passed; approved Drive access and restore-role checks outstanding |
 | Blackout and locked/pinned slots | TC-117, TC-120 | Automated passed |
 | Platform scheduling on/off; retired pause UI | TC-118–119, TC-102 (retired) | Current on/off and missed library behavior passed locally; old UI history retained |
@@ -401,7 +403,7 @@ Use authorized demo/test accounts and verify the configured test calendar and we
 
 TC-113 was updated for the Manager default permissions introduced in the November 13 changes. Initial full-suite failures TC-118 and TC-119 exercised removed pause/resume operations; TC-124 also used the obsolete paused field. Tests were updated to use the current enabled/disabled behavior, including explicit synchronization in TC-124. All three passed individually and in the final full-suite run. No application code fix is claimed. TC-119 verifies missed library posts; missed Specific Date post behavior is not covered by that replacement.
 
-Repository baseline reviewed: [`9112dae`](https://github.com/gudino27/CTR-CRM_platform/commit/9112daec92950aa66f75d6bb111cfa90a2a75ed5) (Nov 20). The Dec 3 run includes local test-file edits not yet committed; the exact final commit SHA is not yet recorded. Rerun if the application changes or before claiming results for a different commit.
+The December 3 automated regression tests and evidence were committed in [`367a0a2`](https://github.com/gudino27/CTR-CRM_platform/commit/367a0a2ace33342bc3c6d9e3bd3ddffe5bf2ef49). The dependency lockfile and fresh-installation verification were committed in [`2598d50`](https://github.com/gudino27/CTR-CRM_platform/commit/2598d50806520f3f2cd51b88ab2592ed02e0dfb6). All 114 tests also passed after the dependency update. Rerun after code or dependency changes.
 
 ---
 
@@ -441,10 +443,10 @@ Final automated pass rate: **100% (114/114)**. [Final regression console screens
 | Current automated TC-001–090, TC-112–128, seven A-cases | 114 | 0 | 0 | 0 | 114 |
 | Historical/reported frontend TC-091–105 | 15 | 0 | 0 | 0 | 15 |
 | External/acceptance TC-106–111 | 0 | 3 | 2 | 1 | 6 |
-| Deployed final-release TC-129–137 | 0 | 0 | 4 | 5 | 9 |
-| **Total** | 129 | 3 | 6 | 6 | 144 |
+| Final-release TC-129–137 (manual / external) | 4 | 0 | 4 | 1 | 9 |
+| **Total** | 133 | 3 | 6 | 2 | 144 |
 
-The 114 automated passes are from the December 3 local working-tree run. The 15 frontend passes are historical/tester-reported; TC-102 is a retired UI feature. The 15 external/deployed cases remain 3 Partial, 6 Blocked and 6 Pending. Seven A-cases are separate executable checks and do not convert their parent deployed cases to Pass. The aggregate 129 recorded passes must not be presented as a production acceptance pass rate.
+The 114 automated passes are from the December 3 local regression, including a successful rerun after dependency remediation. The 15 earlier frontend passes are historical/tester-reported (including retired TC-102); four additional manual passes were reported on December 3. The 144-case inventory therefore includes 133 recorded or reported passes, 3 Partial, 6 Blocked and 2 Pending. Seven A-cases are separate automated checks. The aggregate is not a production acceptance pass rate; the environment/build of the four manual checks and external production verification remain unconfirmed.
 
 ---
 
@@ -454,4 +456,4 @@ Critical tests must pass on the final code, current client requirements must hav
 
 ## 10. Conclusion
 
-The final local automated regression suite passed 114 of 114 tests. Historical frontend results and outstanding deployment checks are recorded separately. External integration verification and client handoff are not yet complete.
+The final local automated regression suite passed 114 of 114 tests. Four additional manual passes were reported, bringing the inventory to 133 passes (including 15 historical frontend passes), 3 Partial, 6 Blocked and 2 Pending out of 144. The manual environment/build and outstanding external integration and client acceptance checks require confirmation.
