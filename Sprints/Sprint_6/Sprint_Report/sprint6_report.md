@@ -6,8 +6,7 @@
 
 ## YouTube link of Sprint 6 Video (Make this video unlisted)
 
-**Pending:** 
-
+[youtube link](https://youtu.be/3h_5kCyMMTc) 
 ## What's New (User Facing)
 
 - Compose now displays required fields, requires an image, includes post previews, and incorporates hashtags in the caption rather than a separate field.
